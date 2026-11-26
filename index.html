@@ -189,6 +189,11 @@
             background-attachment: fixed;
         }
 
+        /* Pastikan seluruh dialog SweetAlert2 (Buat Akun, Generate Akun, Hapus, dll.) tampil paling depan */
+        .swal2-container {
+            z-index: 100050 !important;
+        }
+
         /* Glassmorphism Core Classes */
         .glass-panel {
             background: var(--glass-bg);
@@ -423,7 +428,7 @@
 
         // PASTE FIREBASE CONFIG ANDA DI SINI
         const firebaseConfig = {
-           apiKey: "AIzaSyDzmcfs3GBpH7EdqGoxGpn6R8CMgT-ckAk",
+            apiKey: "AIzaSyDzmcfs3GBpH7EdqGoxGpn6R8CMgT-ckAk",
   authDomain: "siasv8.firebaseapp.com",
   projectId: "siasv8",
   storageBucket: "siasv8.firebasestorage.app",
@@ -560,6 +565,20 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
+        }
+
+        function sanitizeDocId(str) {
+            return String(str ?? "").trim().replace(/[\/\\#?\[\]]+/g, "_").replace(/\s+/g, "_");
+        }
+
+        function getMapelDocId(kode, kelas) {
+            const k = sanitizeDocId(kode || "MAPEL");
+            const c = sanitizeDocId(kelas || "UMUM");
+            return `${k}__${c}`;
+        }
+
+        function normalizeKey(str) {
+            return String(str ?? "").trim().toLowerCase().replace(/[\s\-_]+/g, "");
         }
 
         function showLoader(msg = "Memproses...") {
@@ -740,20 +759,20 @@
             if (!State.currentUser || State.currentUser.role === "Admin") {
                 return DB.Kelas.map(k => k.KodeKelas);
             }
-            const name = State.currentUser.nama;
-            const asWali = DB.Kelas.filter(k => k.WaliKelas === name).map(k => k.KodeKelas);
-            const asMapel = DB.MataPelajaran.filter(m => m.GuruPengampu === name).map(m => m.Kelas);
+            const nameNorm = String(State.currentUser.nama || "").trim().toLowerCase();
+            const asWali = DB.Kelas.filter(k => String(k.WaliKelas || "").trim().toLowerCase() === nameNorm).map(k => k.KodeKelas);
+            const asMapel = DB.MataPelajaran.filter(m => String(m.GuruPengampu || "").trim().toLowerCase() === nameNorm).map(m => m.Kelas);
             const merged = [...new Set([...asWali, ...asMapel])].filter(Boolean);
             return merged.length ? merged : DB.Kelas.map(k => k.KodeKelas);
         }
 
         function getAllowedMapel() {
             if (!State.currentUser || State.currentUser.role === "Admin") {
-                return [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran))];
+                return [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean))];
             }
-            const name = State.currentUser.nama;
-            const mine = DB.MataPelajaran.filter(m => m.GuruPengampu === name).map(m => m.NamaMataPelajaran);
-            return mine.length ? [...new Set(mine)] : [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran))];
+            const nameNorm = String(State.currentUser.nama || "").trim().toLowerCase();
+            const mine = DB.MataPelajaran.filter(m => String(m.GuruPengampu || "").trim().toLowerCase() === nameNorm).map(m => m.NamaMataPelajaran).filter(Boolean);
+            return mine.length ? [...new Set(mine)] : [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean))];
         }
 
         // =========================================================
@@ -786,9 +805,9 @@
                     Swal.fire("Login Preview Gagal", "Gunakan admin@sdn011.sch.id / admin123 pada Mode Preview.", "error");
                     return;
                 } else {
-                    const guru = DB.Guru.find(g => g.NIP === idVal && g.hasAccount && g.password === passVal);
+                    const guru = DB.Guru.find(g => String(g.NIP || "").trim() === String(idVal).trim() && g.hasAccount && String(g.password || "") === String(passVal));
                     if (guru) {
-                        State.currentUser = { username: guru.NIP, nama: guru.Nama, role: "Guru" };
+                        State.currentUser = { username: String(guru.NIP).trim(), nama: guru.Nama, role: "Guru" };
                         State.currentView = "dashboard";
                         renderApp();
                         return;
@@ -815,15 +834,16 @@
                     renderApp();
                 } else {
                     if (!fbDb) throw new Error("Firebase Firestore belum diinisialisasi.");
-                    const guruSnap = await getDoc(doc(fbDb, "guru", idVal));
+                    const nipKey = String(idVal).trim();
+                    const guruSnap = await getDoc(doc(fbDb, "guru", nipKey));
                     if (!guruSnap.exists()) {
                         throw new Error("NIP tidak ditemukan di database sekolah.");
                     }
                     const g = guruSnap.data();
-                    if (!g.hasAccount || g.password !== passVal) {
+                    if (!g.hasAccount || String(g.password || "") !== String(passVal)) {
                         throw new Error("Akun belum diaktifkan Admin atau kata sandi salah.");
                     }
-                    State.currentUser = { username: g.NIP, nama: g.Nama, role: "Guru" };
+                    State.currentUser = { username: String(g.NIP || nipKey).trim(), nama: g.Nama, role: "Guru" };
                     await loadAllFirestoreData();
                     await logActivity("Login Guru: " + g.Nama);
                     State.currentView = "dashboard";
@@ -1429,8 +1449,11 @@
 
         async function saveSiswaForm(e, idx) {
             e.preventDefault();
+            const existing = idx !== null ? DB.Siswa[idx] : {};
+            const nisVal = document.getElementById("f-nis").value.trim();
+            const docId = existing._docId || sanitizeDocId(nisVal);
             const obj = {
-                NIS: document.getElementById("f-nis").value.trim(),
+                NIS: nisVal,
                 NISN: document.getElementById("f-nisn").value.trim(),
                 Nama: document.getElementById("f-nama").value.trim(),
                 JenisKelamin: document.getElementById("f-jk").value,
@@ -1440,11 +1463,12 @@
                 Alamat: document.getElementById("f-alamat").value.trim(),
                 NamaOrangTua: document.getElementById("f-ortu").value.trim(),
                 NoHP: document.getElementById("f-hp").value.trim(),
-                Status: document.getElementById("f-status").value
+                Status: document.getElementById("f-status").value,
+                _docId: docId
             };
             showLoader("Menyimpan data siswa...");
             try {
-                await saveFirestoreDoc("siswa", obj.NIS, obj);
+                await saveFirestoreDoc("siswa", docId, obj);
                 if (idx === null) DB.Siswa.push(obj); else DB.Siswa[idx] = obj;
                 closeModal();
                 renderApp();
@@ -1457,12 +1481,14 @@
 
         function deleteSiswa(idx) {
             const s = DB.Siswa[idx];
+            if (!s) return;
+            const docId = s._docId || sanitizeDocId(s.NIS);
             Swal.fire({ title: "Hapus Siswa?", text: `Hapus ${s.Nama}?`, icon: "warning", showCancelButton: true, confirmButtonColor: "#EF4444", confirmButtonText: "Hapus", cancelButtonText: "Batal" })
                 .then(async (r) => {
                     if (r.isConfirmed) {
                         showLoader("Menghapus data siswa...");
                         try {
-                            await deleteFirestoreDoc("siswa", s.NIS);
+                            await deleteFirestoreDoc("siswa", docId);
                             DB.Siswa.splice(idx, 1);
                             renderApp();
                         } catch (err) {
@@ -1505,6 +1531,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="window.downloadTemplateExcel('guru')" class="btn-glass"><i class="fa-solid fa-file-arrow-down"></i> Template</button>
                         <button type="button" onclick="window.openImportExcelModal('guru')" class="btn-glass"><i class="fa-solid fa-file-import"></i> Import Excel</button>
+                        <button type="button" onclick="window.generateAllGuruAccounts()" class="btn-glass text-amber-600 dark:text-amber-400"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Akun</button>
                         <button type="button" onclick="window.openGuruModal(null)" class="btn-pulse"><i class="fa-solid fa-plus"></i> Tambah Guru</button>
                     </div>
                 </div>
@@ -1523,29 +1550,31 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-300/25">
-                            ${rows.length ? rows.map(g => `
+                            ${rows.length ? rows.map(g => {
+                                const hasAcc = Boolean(g.hasAccount && g.password);
+                                return `
                                 <tr class="hover:bg-slate-400/5 transition">
-                                    <td class="px-4 py-3 font-bold">${esc(g.NIP)}</td>
+                                    <td class="px-4 py-3 font-bold">${esc(String(g.NIP || "").trim())}</td>
                                     <td class="px-4 py-3 font-bold">${esc(g.Nama)}<div class="text-[10px] font-normal opacity-65">${esc(g.Email)}</div></td>
                                     <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${esc(g.MataPelajaran)}</span></td>
                                     <td class="px-4 py-3">${esc(g.NoHP)}</td>
                                     <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-500/15">${esc(g.Status)}</span></td>
-                                    <td class="px-4 py-3">${g.hasAccount
+                                    <td class="px-4 py-3">${hasAcc
                                         ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Aktif</span>'
                                         : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">Belum Ada</span>'}
                                     </td>
                                     <td class="px-4 py-3 text-center">
                                         <div class="inline-flex items-center gap-1.5">
-                                            <button type="button" onclick="window.manageGuruAccount(${g.realIdx})" class="btn-glass !py-1 !px-2 !text-[10px] ${g.hasAccount ? 'text-emerald-600' : 'text-amber-600'}">
-                                                <i class="fa-solid fa-key"></i> ${g.hasAccount ? "Reset" : "Buat Akun"}
+                                            <button type="button" onclick="window.manageGuruAccount(${g.realIdx})" class="btn-glass !py-1 !px-2 !text-[10px] ${hasAcc ? 'text-emerald-600' : 'text-amber-600'}">
+                                                <i class="fa-solid fa-key"></i> ${hasAcc ? "Reset" : "Buat Akun"}
                                             </button>
-                                            ${g.hasAccount ? `<button type="button" onclick="window.impersonateGuru(${g.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-sky-500" title="Menyamar sebagai Guru"><i class="fa-solid fa-user-secret"></i></button>` : ""}
+                                            ${hasAcc ? `<button type="button" onclick="window.impersonateGuru(${g.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-sky-500" title="Menyamar sebagai Guru"><i class="fa-solid fa-user-secret"></i></button>` : ""}
                                             <button type="button" onclick="window.openGuruModal(${g.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-indigo-500" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
                                             <button type="button" onclick="window.deleteGuru(${g.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-rose-500" title="Hapus"><i class="fa-solid fa-trash"></i></button>
                                         </div>
                                     </td>
-                                </tr>
-                            `).join("") : `<tr><td colspan="7" class="px-4 py-10 text-center opacity-60">Belum ada data guru.</td></tr>`}
+                                </tr>`;
+                            }).join("") : `<tr><td colspan="7" class="px-4 py-10 text-center opacity-60">Belum ada data guru.</td></tr>`}
                         </tbody>
                     </table>
                 </div>
@@ -1583,20 +1612,23 @@
         async function saveGuruForm(e, idx) {
             e.preventDefault();
             const existing = idx !== null ? DB.Guru[idx] : {};
+            const nipVal = document.getElementById("g-nip").value.trim();
+            const docId = existing._docId || sanitizeDocId(nipVal);
             const obj = {
                 ...existing,
-                NIP: document.getElementById("g-nip").value.trim(),
+                NIP: nipVal,
                 Nama: document.getElementById("g-nama").value.trim(),
                 MataPelajaran: document.getElementById("g-mapel").value,
                 NoHP: document.getElementById("g-hp").value.trim(),
                 Email: document.getElementById("g-email").value.trim(),
                 Status: document.getElementById("g-status").value,
                 hasAccount: existing.hasAccount || false,
-                password: existing.password || ""
+                password: existing.password || "",
+                _docId: docId
             };
             showLoader("Menyimpan data guru...");
             try {
-                await saveFirestoreDoc("guru", obj.NIP, obj);
+                await saveFirestoreDoc("guru", docId, obj);
                 if (idx === null) DB.Guru.push(obj); else DB.Guru[idx] = obj;
                 closeModal();
                 renderApp();
@@ -1609,24 +1641,52 @@
 
         function manageGuruAccount(idx) {
             const g = DB.Guru[idx];
-            const defaultPass = g.NIP.slice(-6) || "guru123";
+            if (!g) return;
+            const nipStr = String(g.NIP || g._docId || "").trim();
+            if (!nipStr) {
+                Swal.fire("NIP Kosong", "Guru ini belum memiliki NIP. Edit data guru terlebih dahulu.", "warning");
+                return;
+            }
+            const hasAcc = Boolean(g.hasAccount && g.password);
+            const defaultPass = nipStr.slice(-6) || "guru123";
             Swal.fire({
-                title: g.hasAccount ? "Reset Sandi Guru" : "Aktifkan Akun Login Guru",
-                html: `<p class="text-xs opacity-75 mb-3">NIP Login: <strong>${esc(g.NIP)}</strong> (${esc(g.Nama)})</p>
-                       <input id="swal-guru-pass" class="swal2-input" value="${esc(defaultPass)}" placeholder="Masukkan kata sandi baru">`,
+                title: hasAcc ? "Reset Sandi Guru" : "Aktifkan Akun Login Guru",
+                html: `
+                    <div class="text-left text-xs space-y-2 mb-2">
+                        <div class="p-2.5 rounded-xl bg-slate-100 text-slate-700">
+                            <div><strong>Nama:</strong> ${esc(g.Nama)}</div>
+                            <div><strong>Username (NIP):</strong> <code>${esc(nipStr)}</code></div>
+                        </div>
+                        <label class="block font-bold text-slate-600 pt-1">Kata Sandi Login:</label>
+                        <input id="swal-guru-pass" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800" value="${esc(defaultPass)}" placeholder="Masukkan kata sandi baru">
+                    </div>`,
                 showCancelButton: true,
                 confirmButtonColor: "#4F46E5",
                 confirmButtonText: "Simpan Akun",
                 cancelButtonText: "Batal",
-                preConfirm: () => document.getElementById("swal-guru-pass").value.trim()
+                preConfirm: () => {
+                    const val = document.getElementById("swal-guru-pass").value.trim();
+                    if (!val) {
+                        Swal.showValidationMessage("Kata sandi tidak boleh kosong.");
+                        return false;
+                    }
+                    return val;
+                }
             }).then(async (res) => {
                 if (res.isConfirmed && res.value) {
                     showLoader("Menyimpan akun guru...");
                     try {
-                        const updated = { ...g, hasAccount: true, password: res.value };
-                        await saveFirestoreDoc("guru", g.NIP, updated);
+                        const updated = {
+                            ...g,
+                            NIP: nipStr,
+                            hasAccount: true,
+                            password: String(res.value).trim(),
+                            role: "Guru"
+                        };
+                        await saveFirestoreDoc("guru", nipStr, updated);
                         DB.Guru[idx] = updated;
-                        Swal.fire("Akun Aktif", `Guru dapat login menggunakan NIP ${g.NIP}.`, "success");
+                        await logActivity(`${hasAcc ? "Reset" : "Buat"} akun login guru: ${g.Nama} (${nipStr})`);
+                        Swal.fire("Akun Aktif", `Guru ${g.Nama} kini dapat login menggunakan NIP <b>${esc(nipStr)}</b>.`, "success");
                         renderApp();
                     } catch (err) {
                         Swal.fire("Gagal", err.message || "Gagal memperbarui akun guru.", "error");
@@ -1637,14 +1697,87 @@
             });
         }
 
+        function generateAllGuruAccounts() {
+            const pendingList = DB.Guru
+                .map((g, idx) => ({ g, idx, nipStr: String(g.NIP || g._docId || "").trim() }))
+                .filter(item => item.nipStr && (!item.g.hasAccount || !item.g.password));
+
+            if (!pendingList.length) {
+                Swal.fire("Semua Sudah Aktif", "Seluruh guru yang memiliki NIP sudah mempunyai akun login aktif.", "info");
+                return;
+            }
+
+            Swal.fire({
+                title: "Generate Akun Guru Massal",
+                html: `
+                    <div class="text-left text-xs space-y-3">
+                        <p class="text-slate-600">Ditemukan <strong>${pendingList.length} guru</strong> yang belum memiliki akun login. Pilih pola kata sandi otomatis:</p>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+                            <input type="radio" name="gen-pwd-mode" value="nip6" checked onchange="document.getElementById('gen-custom-pwd-wrap').classList.add('hidden')">
+                            <span><strong>6 Digit Terakhir NIP</strong> (Rekomendasi)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+                            <input type="radio" name="gen-pwd-mode" value="custom" onchange="document.getElementById('gen-custom-pwd-wrap').classList.remove('hidden')">
+                            <span><strong>Kata Sandi Seragam</strong> (Kustom)</span>
+                        </label>
+                        <div id="gen-custom-pwd-wrap" class="hidden">
+                            <input id="gen-custom-pwd" type="text" value="guru123" placeholder="Masukkan sandi seragam..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800">
+                        </div>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonColor: "#4F46E5",
+                confirmButtonText: `Generate ${pendingList.length} Akun`,
+                cancelButtonText: "Batal",
+                preConfirm: () => {
+                    const mode = document.querySelector('input[name="gen-pwd-mode"]:checked')?.value || "nip6";
+                    const customPwd = document.getElementById("gen-custom-pwd")?.value.trim() || "";
+                    if (mode === "custom" && !customPwd) {
+                        Swal.showValidationMessage("Masukkan kata sandi seragam terlebih dahulu.");
+                        return false;
+                    }
+                    return { mode, customPwd };
+                }
+            }).then(async (res) => {
+                if (!res.isConfirmed || !res.value) return;
+                const { mode, customPwd } = res.value;
+                showLoader(`Membuat ${pendingList.length} akun guru...`);
+                let successCount = 0;
+                try {
+                    for (const item of pendingList) {
+                        const pwd = mode === "custom" ? customPwd : (item.nipStr.slice(-6) || "guru123");
+                        const updated = {
+                            ...item.g,
+                            NIP: item.nipStr,
+                            hasAccount: true,
+                            password: String(pwd),
+                            role: "Guru"
+                        };
+                        await saveFirestoreDoc("guru", item.nipStr, updated);
+                        DB.Guru[item.idx] = updated;
+                        successCount++;
+                    }
+                    await logActivity(`Generate massal ${successCount} akun login guru`);
+                    Swal.fire("Berhasil!", `${successCount} akun login guru berhasil dibuat dan diaktifkan.`, "success");
+                    renderApp();
+                } catch (err) {
+                    Swal.fire("Sebagian / Gagal", `Berhasil: ${successCount} akun. Error: ${err.message || "Gagal menyimpan ke Firestore."}`, "error");
+                    renderApp();
+                } finally {
+                    hideLoader();
+                }
+            });
+        }
+
         function deleteGuru(idx) {
             const g = DB.Guru[idx];
+            if (!g) return;
+            const docId = g._docId || sanitizeDocId(g.NIP);
             Swal.fire({ title: "Hapus Guru?", text: g.Nama, icon: "warning", showCancelButton: true, confirmButtonColor: "#EF4444", confirmButtonText: "Hapus", cancelButtonText: "Batal" })
                 .then(async (r) => {
                     if (r.isConfirmed) {
                         showLoader("Menghapus data guru...");
                         try {
-                            await deleteFirestoreDoc("guru", g.NIP);
+                            await deleteFirestoreDoc("guru", docId);
                             DB.Guru.splice(idx, 1);
                             renderApp();
                         } catch (err) {
@@ -1732,16 +1865,34 @@
 
         async function saveMapelForm(e, idx) {
             e.preventDefault();
+            const kode = document.getElementById("m-kode").value.trim();
+            const nama = document.getElementById("m-nama").value.trim();
+            const kelas = document.getElementById("m-kelas").value.trim();
+            const guru = document.getElementById("m-guru").value.trim();
+            const newDocId = getMapelDocId(kode, kelas);
             const obj = {
-                KodeMapel: document.getElementById("m-kode").value.trim(),
-                NamaMataPelajaran: document.getElementById("m-nama").value.trim(),
-                Kelas: document.getElementById("m-kelas").value,
-                GuruPengampu: document.getElementById("m-guru").value
+                KodeMapel: kode,
+                NamaMataPelajaran: nama,
+                Kelas: kelas,
+                GuruPengampu: guru,
+                _docId: newDocId
             };
             showLoader("Menyimpan mata pelajaran...");
             try {
-                await saveFirestoreDoc("mata_pelajaran", obj.KodeMapel, obj);
-                if (idx === null) DB.MataPelajaran.push(obj); else DB.MataPelajaran[idx] = obj;
+                if (idx !== null) {
+                    const oldDocId = DB.MataPelajaran[idx]._docId || getMapelDocId(DB.MataPelajaran[idx].KodeMapel, DB.MataPelajaran[idx].Kelas);
+                    if (oldDocId && oldDocId !== newDocId) {
+                        await deleteFirestoreDoc("mata_pelajaran", oldDocId);
+                    }
+                }
+                await saveFirestoreDoc("mata_pelajaran", newDocId, obj);
+                if (idx === null) {
+                    const existingIdx = DB.MataPelajaran.findIndex(x => (x._docId || getMapelDocId(x.KodeMapel, x.Kelas)) === newDocId);
+                    if (existingIdx >= 0) DB.MataPelajaran[existingIdx] = obj;
+                    else DB.MataPelajaran.push(obj);
+                } else {
+                    DB.MataPelajaran[idx] = obj;
+                }
                 closeModal();
                 renderApp();
             } catch (err) {
@@ -1753,12 +1904,14 @@
 
         function deleteMapel(idx) {
             const m = DB.MataPelajaran[idx];
+            if (!m) return;
+            const docId = m._docId || getMapelDocId(m.KodeMapel, m.Kelas);
             Swal.fire({ title: "Hapus Mata Pelajaran?", text: `${m.NamaMataPelajaran} (${m.Kelas})`, icon: "warning", showCancelButton: true, confirmButtonColor: "#EF4444", confirmButtonText: "Hapus", cancelButtonText: "Batal" })
                 .then(async (r) => {
                     if (r.isConfirmed) {
                         showLoader("Menghapus mata pelajaran...");
                         try {
-                            await deleteFirestoreDoc("mata_pelajaran", m.KodeMapel);
+                            await deleteFirestoreDoc("mata_pelajaran", docId);
                             DB.MataPelajaran.splice(idx, 1);
                             renderApp();
                         } catch (err) {
@@ -1842,14 +1995,18 @@
 
         async function saveKelasForm(e, idx) {
             e.preventDefault();
+            const existing = idx !== null ? DB.Kelas[idx] : {};
+            const kodeVal = document.getElementById("k-kode").value.trim();
+            const docId = existing._docId || sanitizeDocId(kodeVal);
             const obj = {
-                KodeKelas: document.getElementById("k-kode").value.trim(),
+                KodeKelas: kodeVal,
                 NamaRombel: document.getElementById("k-nama").value.trim(),
-                WaliKelas: document.getElementById("k-wali").value
+                WaliKelas: document.getElementById("k-wali").value,
+                _docId: docId
             };
             showLoader("Menyimpan data kelas...");
             try {
-                await saveFirestoreDoc("kelas", obj.KodeKelas, obj);
+                await saveFirestoreDoc("kelas", docId, obj);
                 if (idx === null) DB.Kelas.push(obj); else DB.Kelas[idx] = obj;
                 closeModal();
                 renderApp();
@@ -1862,12 +2019,14 @@
 
         function deleteKelas(idx) {
             const k = DB.Kelas[idx];
+            if (!k) return;
+            const docId = k._docId || sanitizeDocId(k.KodeKelas);
             Swal.fire({ title: "Hapus Kelas?", text: `${k.NamaRombel} (${k.KodeKelas})`, icon: "warning", showCancelButton: true, confirmButtonColor: "#EF4444", confirmButtonText: "Hapus", cancelButtonText: "Batal" })
                 .then(async (r) => {
                     if (r.isConfirmed) {
                         showLoader("Menghapus data kelas...");
                         try {
-                            await deleteFirestoreDoc("kelas", k.KodeKelas);
+                            await deleteFirestoreDoc("kelas", docId);
                             DB.Kelas.splice(idx, 1);
                             renderApp();
                         } catch (err) {
@@ -1943,54 +2102,79 @@
                     if (type === "siswa") {
                         const nis = String(r.NIS || ("S" + Math.floor(1000 + Math.random() * 9000))).trim();
                         if (!r.Nama) continue;
+                        const docId = sanitizeDocId(nis);
                         const obj = {
                             NIS: nis, NISN: String(r.NISN || "").trim(), Nama: String(r.Nama).trim(),
                             JenisKelamin: String(r.JenisKelamin || "Laki-laki").trim(),
                             TempatLahir: String(r.TempatLahir || "").trim(), TanggalLahir: String(r.TanggalLahir || "").trim(),
                             Alamat: String(r.Alamat || "").trim(), NamaOrangTua: String(r.NamaOrangTua || "").trim(),
                             NoHP: String(r.NoHP || "").trim(), Kelas: String(r.Kelas || "I-A").trim(),
-                            Status: String(r.Status || "Aktif").trim()
+                            Status: String(r.Status || "Aktif").trim(),
+                            _docId: docId
                         };
-                        await saveFirestoreDoc("siswa", obj.NIS, obj);
-                        const i = DB.Siswa.findIndex(x => x.NIS === obj.NIS);
+                        await saveFirestoreDoc("siswa", docId, obj);
+                        const i = DB.Siswa.findIndex(x => (x._docId || sanitizeDocId(x.NIS)) === docId);
                         if (i >= 0) DB.Siswa[i] = obj; else DB.Siswa.push(obj);
                         count++;
                     } else if (type === "guru") {
                         const nip = String(r.NIP || "").trim();
                         if (!nip || !r.Nama) continue;
-                        const existing = DB.Guru.find(x => x.NIP === nip) || {};
+                        const docId = sanitizeDocId(nip);
+                        const existing = DB.Guru.find(x => (x._docId || sanitizeDocId(x.NIP)) === docId) || {};
                         const obj = {
                             ...existing,
                             NIP: nip, Nama: String(r.Nama).trim(),
                             MataPelajaran: String(r.MataPelajaran || "Guru Kelas").trim(),
                             NoHP: String(r.NoHP || "").trim(), Email: String(r.Email || "").trim(),
                             Status: String(r.Status || "PNS").trim(),
-                            hasAccount: existing.hasAccount || false, password: existing.password || ""
+                            hasAccount: existing.hasAccount || false, password: existing.password || "",
+                            _docId: docId
                         };
-                        await saveFirestoreDoc("guru", obj.NIP, obj);
-                        const i = DB.Guru.findIndex(x => x.NIP === obj.NIP);
+                        await saveFirestoreDoc("guru", docId, obj);
+                        const i = DB.Guru.findIndex(x => (x._docId || sanitizeDocId(x.NIP)) === docId);
                         if (i >= 0) DB.Guru[i] = obj; else DB.Guru.push(obj);
                         count++;
                     } else if (type === "mapel") {
-                        const kode = String(r.KodeMapel || "").trim();
-                        if (!kode || !r.NamaMataPelajaran) continue;
-                        const obj = {
-                            KodeMapel: kode, NamaMataPelajaran: String(r.NamaMataPelajaran).trim(),
-                            Kelas: String(r.Kelas || "").trim(), GuruPengampu: String(r.GuruPengampu || "").trim()
+                        const getCol = (row, keys) => {
+                            const rowKeys = Object.keys(row);
+                            for (const target of keys) {
+                                const found = rowKeys.find(rk => normalizeKey(rk) === normalizeKey(target));
+                                if (found && String(row[found] ?? "").trim() !== "") {
+                                    return String(row[found]).trim();
+                                }
+                            }
+                            return "";
                         };
-                        await saveFirestoreDoc("mata_pelajaran", obj.KodeMapel, obj);
-                        const i = DB.MataPelajaran.findIndex(x => x.KodeMapel === obj.KodeMapel);
+                        const kode = getCol(r, ["KodeMapel", "Kode Mapel", "Kode"]);
+                        const namaMapel = getCol(r, ["NamaMataPelajaran", "Nama Mapel", "MataPelajaran", "Mata Pelajaran", "Mapel"]);
+                        const kelas = getCol(r, ["Kelas", "KodeKelas", "Kode Kelas", "Rombel"]);
+                        const guruPengampu = getCol(r, ["GuruPengampu", "Guru Pengampu", "Guru", "NamaGuru"]);
+                        if (!kode && !namaMapel) continue;
+                        const finalKode = kode || sanitizeDocId(namaMapel).slice(0, 12).toUpperCase();
+                        const finalNama = namaMapel || finalKode;
+                        const docId = getMapelDocId(finalKode, kelas);
+                        const obj = {
+                            KodeMapel: finalKode,
+                            NamaMataPelajaran: finalNama,
+                            Kelas: kelas,
+                            GuruPengampu: guruPengampu,
+                            _docId: docId
+                        };
+                        await saveFirestoreDoc("mata_pelajaran", docId, obj);
+                        const i = DB.MataPelajaran.findIndex(x => (x._docId || getMapelDocId(x.KodeMapel, x.Kelas)) === docId);
                         if (i >= 0) DB.MataPelajaran[i] = obj; else DB.MataPelajaran.push(obj);
                         count++;
                     } else if (type === "kelas") {
                         const kode = String(r.KodeKelas || "").trim();
                         if (!kode || !r.NamaRombel) continue;
+                        const docId = sanitizeDocId(kode);
                         const obj = {
                             KodeKelas: kode, NamaRombel: String(r.NamaRombel).trim(),
-                            WaliKelas: String(r.WaliKelas || "").trim()
+                            WaliKelas: String(r.WaliKelas || "").trim(),
+                            _docId: docId
                         };
-                        await saveFirestoreDoc("kelas", obj.KodeKelas, obj);
-                        const i = DB.Kelas.findIndex(x => x.KodeKelas === obj.KodeKelas);
+                        await saveFirestoreDoc("kelas", docId, obj);
+                        const i = DB.Kelas.findIndex(x => (x._docId || sanitizeDocId(x.KodeKelas)) === docId);
                         if (i >= 0) DB.Kelas[i] = obj; else DB.Kelas.push(obj);
                         count++;
                     }
@@ -2107,23 +2291,57 @@
         }
 
         function syncMapelOptions(kelasId, mapelId, preselect = "") {
-            const kelas = document.getElementById(kelasId)?.value;
+            const kelas = document.getElementById(kelasId)?.value || "";
             const sel = document.getElementById(mapelId);
             if (!sel) return;
-            const isGuru = State.currentUser.role === "Guru";
-            let list = DB.MataPelajaran.filter(m => m.Kelas === kelas);
-            if (isGuru) {
-                const mine = list.filter(m => m.GuruPengampu === State.currentUser.nama);
+
+            const isGuru = State.currentUser && State.currentUser.role === "Guru";
+            const guruNameNorm = String(State.currentUser?.nama || "").trim().toLowerCase();
+            const kelasObj = DB.Kelas.find(k => k.KodeKelas === kelas);
+            const targetKeys = [normalizeKey(kelas), normalizeKey(kelasObj?.NamaRombel || "")].filter(Boolean);
+
+            // 1. Cari mapel yang cocok dengan kelas terpilih (toleran spasi, huruf besar/kecil, & strip)
+            let list = DB.MataPelajaran.filter(m => {
+                const mKey = normalizeKey(m.Kelas);
+                return mKey && targetKeys.includes(mKey);
+            });
+
+            // 2. Jika Guru, prioritaskan mapel yang diampu guru tersebut di kelas itu
+            if (isGuru && list.length) {
+                const mine = list.filter(m => String(m.GuruPengampu || "").trim().toLowerCase() === guruNameNorm);
                 if (mine.length) list = mine;
             }
+
+            // 3. Fallback: jika kelas belum punya mapel spesifik, tampilkan seluruh mapel unik yang tersedia di database
+            if (!list.length && kelas) {
+                let fallback = DB.MataPelajaran;
+                if (isGuru) {
+                    const mineAll = fallback.filter(m => String(m.GuruPengampu || "").trim().toLowerCase() === guruNameNorm);
+                    if (mineAll.length) fallback = mineAll;
+                }
+                list = fallback;
+            }
+
+            const uniqueNames = [...new Set(list.map(m => String(m.NamaMataPelajaran || "").trim()).filter(Boolean))];
+            if (preselect && !uniqueNames.includes(preselect)) {
+                uniqueNames.unshift(preselect);
+            }
+
+            if (!uniqueNames.length) {
+                sel.innerHTML = `<option value="">-- Belum Ada Data Mapel --</option>`;
+                return;
+            }
+
             sel.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
-                list.map(m => `<option value="${esc(m.NamaMataPelajaran)}" ${m.NamaMataPelajaran === preselect ? "selected" : ""}>${esc(m.NamaMataPelajaran)}</option>`).join("");
+                uniqueNames.map(name => `<option value="${esc(name)}" ${name === preselect ? "selected" : ""}>${esc(name)}</option>`).join("");
         }
 
         async function saveJurnalForm(e, idx) {
             e.preventDefault();
+            const existing = idx !== null ? DB.JurnalMengajar[idx] : {};
+            const idVal = existing._docId || existing.ID || ("J_" + Date.now());
             const obj = {
-                ID: idx !== null ? DB.JurnalMengajar[idx].ID : "J_" + Date.now(),
+                ID: idVal,
                 Tanggal: document.getElementById("j-tgl").value,
                 Guru: document.getElementById("j-guru").value,
                 Kelas: document.getElementById("j-kelas").value,
@@ -2133,11 +2351,12 @@
                 TujuanPembelajaran: document.getElementById("j-tujuan").value.trim(),
                 Kegiatan: document.getElementById("j-kegiatan").value.trim(),
                 Refleksi: document.getElementById("j-refleksi").value.trim(),
-                Catatan: document.getElementById("j-catatan").value.trim()
+                Catatan: document.getElementById("j-catatan").value.trim(),
+                _docId: idVal
             };
             showLoader("Menyimpan jurnal mengajar...");
             try {
-                await saveFirestoreDoc("jurnal_mengajar", obj.ID, obj);
+                await saveFirestoreDoc("jurnal_mengajar", idVal, obj);
                 if (idx === null) DB.JurnalMengajar.unshift(obj); else DB.JurnalMengajar[idx] = obj;
                 closeModal();
                 renderApp();
@@ -2150,12 +2369,14 @@
 
         function deleteJurnal(idx) {
             const j = DB.JurnalMengajar[idx];
+            if (!j) return;
+            const docId = j._docId || sanitizeDocId(j.ID);
             Swal.fire({ title: "Hapus Jurnal?", text: `${j.Tanggal} - ${j.MataPelajaran}`, icon: "warning", showCancelButton: true, confirmButtonColor: "#EF4444", confirmButtonText: "Hapus", cancelButtonText: "Batal" })
                 .then(async (r) => {
                     if (r.isConfirmed) {
                         showLoader("Menghapus jurnal...");
                         try {
-                            await deleteFirestoreDoc("jurnal_mengajar", j.ID);
+                            await deleteFirestoreDoc("jurnal_mengajar", docId);
                             DB.JurnalMengajar.splice(idx, 1);
                             renderApp();
                         } catch (err) {
@@ -2236,7 +2457,7 @@
             const tgl = document.getElementById("absen-tgl").value;
             const kelas = document.getElementById("absen-kelas").value;
             const mapel = document.getElementById("absen-mapel").value;
-            const list = DB.Siswa.filter(s => s.Kelas === kelas && s.Status === "Aktif");
+            const list = DB.Siswa.filter(s => normalizeKey(s.Kelas) === normalizeKey(kelas) && s.Status === "Aktif");
             if (!list.length) {
                 Swal.fire("Kosong", "Tidak ada siswa aktif di kelas ini.", "info");
                 return;
@@ -2281,15 +2502,17 @@
         }
 
         async function saveBatchAbsensi() {
+            if (!State.activeAbsenSiswa.length) return;
             const tgl = document.getElementById("absen-tgl").value;
             const kelas = document.getElementById("absen-kelas").value;
             const mapel = document.getElementById("absen-mapel").value;
-            const safeMapel = mapel.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const safeMapel = sanitizeDocId(mapel);
+            const safeKelas = sanitizeDocId(kelas);
             showLoader("Menyimpan presensi...");
             try {
                 for (const s of State.activeAbsenSiswa) {
-                    const id = `A_${tgl}_${kelas}_${safeMapel}_${s.NIS}`;
-                    const rec = { ID: id, Tanggal: tgl, Kelas: kelas, MataPelajaran: mapel, NIS: s.NIS, Nama: s.Nama, Status: s.Status, Keterangan: s.Keterangan };
+                    const id = `A_${tgl}_${safeKelas}_${safeMapel}_${sanitizeDocId(s.NIS)}`;
+                    const rec = { ID: id, Tanggal: tgl, Kelas: kelas, MataPelajaran: mapel, NIS: s.NIS, Nama: s.Nama, Status: s.Status, Keterangan: s.Keterangan, _docId: id };
                     await saveFirestoreDoc("absensi", id, rec);
                     const idx = DB.Absensi.findIndex(x => x.ID === id);
                     if (idx >= 0) DB.Absensi[idx] = rec; else DB.Absensi.push(rec);
@@ -2313,10 +2536,10 @@
             const tahun = parseInt(document.getElementById("rekap-tahun").value, 10);
             const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][bulan];
             const isGuruKelas = mapel === "Guru Kelas";
-            const siswaList = DB.Siswa.filter(s => s.Kelas === kelas && s.Status === "Aktif");
+            const siswaList = DB.Siswa.filter(s => normalizeKey(s.Kelas) === normalizeKey(kelas) && s.Status === "Aktif");
 
             const filtered = DB.Absensi.filter(a => {
-                if (a.Kelas !== kelas || a.MataPelajaran !== mapel || !a.Tanggal) return false;
+                if (normalizeKey(a.Kelas) !== normalizeKey(kelas) || a.MataPelajaran !== mapel || !a.Tanggal) return false;
                 const d = new Date(a.Tanggal);
                 return d.getMonth() === bulan && d.getFullYear() === tahun;
             });
@@ -2486,12 +2709,12 @@
             const sem = document.getElementById("nilai-sem").value;
             const kelas = document.getElementById("nilai-kelas").value;
             const mapel = document.getElementById("nilai-mapel").value;
-            const list = DB.Siswa.filter(s => s.Kelas === kelas && s.Status === "Aktif");
+            const list = DB.Siswa.filter(s => normalizeKey(s.Kelas) === normalizeKey(kelas) && s.Status === "Aktif");
             if (!list.length) {
                 Swal.fire("Kosong", "Tidak ada siswa aktif di kelas ini.", "info");
                 return;
             }
-            const existing = DB.Nilai.filter(n => n.Semester === sem && n.Kelas === kelas && n.MataPelajaran === mapel);
+            const existing = DB.Nilai.filter(n => n.Semester === sem && normalizeKey(n.Kelas) === normalizeKey(kelas) && n.MataPelajaran === mapel);
             State.activeNilaiSiswa = list.map(s => {
                 const f = existing.find(x => x.NIS === s.NIS);
                 return {
@@ -2547,15 +2770,17 @@
         }
 
         async function saveBatchNilai() {
+            if (!State.activeNilaiSiswa.length) return;
             const sem = document.getElementById("nilai-sem").value;
             const kelas = document.getElementById("nilai-kelas").value;
             const mapel = document.getElementById("nilai-mapel").value;
-            const safeMapel = mapel.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const safeMapel = sanitizeDocId(mapel);
+            const safeKelas = sanitizeDocId(kelas);
             showLoader("Menyimpan nilai siswa...");
             try {
                 for (const s of State.activeNilaiSiswa) {
-                    const id = `N_${sem}_${kelas}_${safeMapel}_${s.NIS}`;
-                    const rec = { ID: id, Semester: sem, Kelas: kelas, MataPelajaran: mapel, ...s };
+                    const id = `N_${sem}_${safeKelas}_${safeMapel}_${sanitizeDocId(s.NIS)}`;
+                    const rec = { ID: id, Semester: sem, Kelas: kelas, MataPelajaran: mapel, ...s, _docId: id };
                     await saveFirestoreDoc("nilai", id, rec);
                     const idx = DB.Nilai.findIndex(x => x.ID === id);
                     if (idx >= 0) DB.Nilai[idx] = rec; else DB.Nilai.push(rec);
@@ -2900,7 +3125,7 @@
             switchView, setSearch, globalQuickSearch, toggleThemeMenu, selectTheme, setZoom,
             openModal, closeModal, openMobileDrawer, closeMobileDrawer,
             openSiswaModal, saveSiswaForm, deleteSiswa, exportSiswaExcel,
-            openGuruModal, saveGuruForm, manageGuruAccount, deleteGuru,
+            openGuruModal, saveGuruForm, manageGuruAccount, generateAllGuruAccounts, deleteGuru,
             openMapelModal, saveMapelForm, deleteMapel,
             openKelasModal, saveKelasForm, deleteKelas,
             downloadTemplateExcel, openImportExcelModal, processImportExcel,

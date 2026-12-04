@@ -189,6 +189,11 @@
             background-attachment: fixed;
         }
 
+        /* Pastikan dialog konfirmasi SweetAlert2 selalu tampil di atas seluruh lapisan UI */
+        .swal2-container {
+            z-index: 100010 !important;
+        }
+
         /* Glassmorphism Core Classes */
         .glass-panel {
             background: var(--glass-bg);
@@ -786,8 +791,9 @@
         async function deleteFirestoreDoc(colName, docId) {
             if (IS_PREVIEW) return;
             if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
-            const safeId = sanitizeDocId(docId);
-            await deleteDoc(doc(fbDb, colName, safeId));
+            const targetId = String(docId ?? "").trim();
+            if (!targetId) return;
+            await deleteDoc(doc(fbDb, colName, targetId));
         }
 
         // Hapus banyak dokumen sekaligus menggunakan Firestore writeBatch (chunk 400 per batch)
@@ -803,8 +809,9 @@
                 const chunk = docIds.slice(i, i + CHUNK_SIZE);
                 const batch = writeBatch(fbDb);
                 for (const rawId of chunk) {
-                    const safeId = sanitizeDocId(rawId);
-                    batch.delete(doc(fbDb, colName, safeId));
+                    const targetId = String(rawId ?? "").trim();
+                    if (!targetId) continue;
+                    batch.delete(doc(fbDb, colName, targetId));
                 }
                 await batch.commit();
                 if (onProgress) onProgress(Math.min(i + chunk.length, docIds.length), docIds.length);
@@ -1490,9 +1497,11 @@
                         const delSet = new Set(idsToDelete);
                         DB.Siswa = DB.Siswa.filter(s => !delSet.has(getSiswaKey(s)));
                         State.selectedSiswaIds.clear();
-                        Swal.fire("Terhapus", `${idsToDelete.length} data siswa berhasil dihapus sekaligus.`, "success");
+                        State.siswaPage = 1;
                         renderApp();
+                        Swal.fire("Terhapus", `${idsToDelete.length} data siswa berhasil dihapus sekaligus.`, "success");
                     } catch (err) {
+                        console.error("Gagal hapus massal siswa:", err);
                         Swal.fire("Gagal Menghapus", err.message || "Terjadi kesalahan saat menghapus data siswa.", "error");
                     } finally {
                         hideLoader();
@@ -1539,7 +1548,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         ${!isGuru && selectedCount > 0 ? `
-                            <button type="button" onclick="window.deleteSelectedSiswa()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition">
+                            <button type="button" onclick="event.stopPropagation(); window.deleteSelectedSiswa()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                                 <i class="fa-solid fa-trash-can"></i> Hapus (${selectedCount})
                             </button>
                         ` : ""}
@@ -1598,7 +1607,8 @@
                                     ${!isGuru ? `
                                     <td class="px-3 py-3 text-center">
                                         <input type="checkbox" ${isChecked ? "checked" : ""}
-                                            onchange="window.toggleSelectSiswa('${esc(s._key)}', this.checked)"
+                                            data-key="${esc(s._key)}"
+                                            onchange="window.toggleSelectSiswa(this.dataset.key, this.checked)"
                                             class="w-4 h-4 rounded accent-indigo-600 cursor-pointer align-middle">
                                     </td>` : ""}
                                     <td class="px-4 py-3 font-bold">${esc(s.NIS)}<div class="text-[10px] font-normal opacity-65">${esc(s.NISN)}</div></td>

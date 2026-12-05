@@ -2,14 +2,18 @@
 <html lang="id" data-theme="pulse">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, user-scalable=yes">
     <title>SIAS - SDN 011 Sangatta Selatan</title>
     <meta name="theme-color" content="#6366f1">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIAS 011">
 
-    <!-- PWA Manifest Inline (Data URI) -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"SIAS SDN 011 Sangatta Selatan","short_name":"SIAS 011","start_url":".","display":"standalone","background_color":"#f1f5f9","theme_color":"#6366f1","icons":[{"src":"https://placehold.co/192x192/4f46e5/ffffff.png?text=011","sizes":"192x192","type":"image/png"},{"src":"https://placehold.co/512x512/4f46e5/ffffff.png?text=011","sizes":"512x512","type":"image/png"}]}'>
+    <!-- PWA Manifest & Icons (Diperbarui Dinamis agar Bisa Diinstal ke Layar Utama HP & Desktop Laptop/PC) -->
+    <link id="pwa-manifest" rel="manifest" href='data:application/manifest+json,{"name":"SIAS SDN 011 Sangatta Selatan","short_name":"SIAS 011","description":"Sistem Informasi Administrasi Sekolah Terpadu SDN 011 Sangatta Selatan","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#EEF2F9","theme_color":"#6366F1"}'>
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+    <link id="pwa-favicon" rel="icon" type="image/png" href="">
 
     <!-- Tailwind CSS & Fonts & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -187,6 +191,38 @@
             overflow-x: hidden;
             background: var(--bg-canvas);
             background-attachment: fixed;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+        }
+
+        /* Adaptasi Responsif Universal (HP, Tablet, Laptop, Komputer) */
+        @media (max-width: 991px) {
+            .desktop-sidebar {
+                display: none !important;
+            }
+            .mobile-bottom-nav {
+                display: flex !important;
+                bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            .main-workspace-pad {
+                padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)) !important;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .desktop-sidebar {
+                width: 14rem !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .glass-panel {
+                border-radius: 18px;
+            }
+            .glass-strong {
+                border-radius: 16px;
+            }
         }
 
         /* Pastikan dialog konfirmasi SweetAlert2 selalu tampil di atas seluruh lapisan UI */
@@ -539,7 +575,7 @@
         // =========================================================
         // KONFIGURASI APLIKASI (SAKLAR DEPLOYMENT & FIREBASE)
         // =========================================================
-        const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+        const IS_PREVIEW = false; // Ubah menjadi true untuk uji coba lokal tanpa Firebase
 
         // URL Logo Sekolah Default (bisa diisi link ImgBB atau "./logo.png" jika di GitHub)
         const SCHOOL_LOGO_URL = "";
@@ -558,7 +594,7 @@
         };
 
         // =========================================================
-        // IMPORT FIREBASE SDK v11 (TERMASUK writeBatch & STORAGE)
+        // IMPORT FIREBASE SDK v11 (AUTH, FIRESTORE & STORAGE)
         // =========================================================
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -566,18 +602,161 @@
         import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // =========================================================
-        // PWA SERVICE WORKER DINAMIS (1-FILE BLOB)
+        // PWA SERVICE WORKER & INSTALLABLE APP (HP & DESKTOP)
         // =========================================================
-        if ("serviceWorker" in navigator && location.protocol === "https:") {
+        function generateAppIconDataUrl(size = 512) {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            const r = Math.round(size * 0.22);
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, "#4F46E5");
+            grad.addColorStop(1, "#8B5CF6");
+
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(255,255,255,0.32)";
+            ctx.lineWidth = Math.max(2, Math.round(size * 0.02));
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `800 ${Math.round(size * 0.24)}px "Plus Jakarta Sans", Inter, sans-serif`;
+            ctx.fillText("SIAS", size / 2, size * 0.43);
+
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            ctx.font = `700 ${Math.round(size * 0.13)}px "Plus Jakarta Sans", Inter, sans-serif`;
+            ctx.fillText("SDN 011", size / 2, size * 0.67);
+
+            return canvas.toDataURL("image/png");
+        }
+
+        function setupDynamicPwaManifest() {
+            try {
+                const icon192 = generateAppIconDataUrl(192);
+                const icon512 = generateAppIconDataUrl(512);
+                const appleLink = document.getElementById("pwa-apple-icon");
+                const favLink = document.getElementById("pwa-favicon");
+                if (appleLink) appleLink.href = icon192;
+                if (favLink) favLink.href = icon192;
+
+                const manifestObj = {
+                    name: "SIAS SDN 011 Sangatta Selatan",
+                    short_name: "SIAS 011",
+                    description: "Sistem Informasi Administrasi Sekolah Terpadu SDN 011 Sangatta Selatan",
+                    start_url: location.href.split("#")[0],
+                    scope: "./",
+                    display: "standalone",
+                    orientation: "any",
+                    background_color: "#EEF2F9",
+                    theme_color: "#6366F1",
+                    icons: [
+                        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+                const manifestLink = document.getElementById("pwa-manifest");
+                if (manifestLink) {
+                    manifestLink.href = URL.createObjectURL(manifestBlob);
+                }
+            } catch (_) {}
+        }
+
+        setupDynamicPwaManifest();
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
             try {
                 const swCode = `
                     self.addEventListener('install', () => self.skipWaiting());
                     self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-                    self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+                    self.addEventListener('fetch', (e) => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
+                    });
                 `;
                 const swBlob = new Blob([swCode], { type: "application/javascript" });
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             } catch (_) {}
+        }
+
+        let deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (typeof renderApp === "function") renderApp();
+        });
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            if (typeof renderApp === "function") renderApp();
+        });
+
+        async function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === "accepted") {
+                    deferredInstallPrompt = null;
+                    renderApp();
+                }
+                return;
+            }
+
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                Swal.fire("Sudah Terpasang", "Aplikasi SIAS SDN 011 sudah berjalan dalam mode aplikasi terpasang.", "success");
+                return;
+            }
+
+            Swal.fire({
+                title: "Pasang SIAS ke Layar Utama / Desktop",
+                html: isIos
+                    ? `<div class="text-xs text-left space-y-2 leading-relaxed">
+                        <p>Untuk menampilkan ikon <strong>SIAS 011</strong> di layar utama iPhone / iPad:</p>
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li>Ketuk ikon <strong>Bagikan (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> di bilah bawah Safari.</li>
+                            <li>Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+                            <li>Ketuk <strong>Tambah (Add)</strong>.</li>
+                        </ol>
+                       </div>`
+                    : `<div class="text-xs text-left space-y-2 leading-relaxed">
+                        <p>Untuk memasang ikon <strong>SIAS 011</strong> di Desktop Laptop/PC maupun HP Android:</p>
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li><strong>Laptop / Komputer (Chrome / Edge):</strong> Klik ikon <strong>Install / Pasang Aplikasi</strong> <i class="fa-solid fa-download"></i> di sisi kanan bilah alamat browser, atau buka menu titik tiga <strong>(⋮) → Simpan dan bagikan → Instal halaman sebagai aplikasi</strong>.</li>
+                            <li><strong>HP Android (Chrome):</strong> Ketuk menu titik tiga <strong>(⋮)</strong> di pojok kanan atas, lalu pilih <strong>Tambahkan ke layar utama / Instal aplikasi</strong>.</li>
+                        </ol>
+                       </div>`,
+                icon: "info",
+                confirmButtonColor: "#4F46E5",
+                confirmButtonText: "Mengerti"
+            });
+        }
+
+        function renderInstallAppButtonHTML() {
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            if (isStandalone) return "";
+            return `
+            <button type="button" onclick="window.triggerInstallApp()" class="btn-glass !px-2.5 !py-2" title="Pasang ke Layar Utama HP / Desktop Laptop">
+                <i class="fa-solid fa-mobile-screen-button" style="color: var(--accent-text);"></i>
+                <span class="hidden sm:inline text-[11px]">Instal App</span>
+            </button>`;
         }
 
         // =========================================================
@@ -863,13 +1042,21 @@
         function applyZoom() {
             const root = document.getElementById("app-root");
             if (root) {
-                root.style.zoom = (State.zoom / 100).toString();
+                const effectiveZoom = window.innerWidth < 640 && State.zoom > 100 ? 100 : State.zoom;
+                root.style.zoom = (effectiveZoom / 100).toString();
             }
         }
 
+        window.addEventListener("resize", () => {
+            applyZoom();
+            if (State.currentView === "dashboard" && State.currentUser) {
+                initDashboardCharts();
+            }
+        });
+
         function renderZoomControlsHTML() {
             return `
-            <div class="glass-strong flex items-center gap-0.5 px-1.5 py-1 !rounded-xl">
+            <div class="glass-strong hidden sm:flex items-center gap-0.5 px-1.5 py-1 !rounded-xl">
                 <button type="button" onclick="window.setZoom(-10)" class="w-6 h-6 rounded-lg hover:bg-slate-400/15 flex items-center justify-center text-[11px]" title="Perkecil">
                     <i class="fa-solid fa-minus"></i>
                 </button>
@@ -1312,15 +1499,15 @@
                 <img src="${HORNBILL_BG_URL}" alt="Burung Enggang Kalimantan"
                      class="pointer-events-none select-none fixed inset-0 w-full h-full object-cover object-center opacity-20"
                      onerror="this.style.display='none'">
-
-                <!-- Kontrol Tema & Zoom Pojok Kanan Atas -->
-                <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+                <!-- Kontrol Tema, Instal App & Zoom Pojok Kanan Atas -->
+                <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1.5 sm:gap-2">
+                    ${renderInstallAppButtonHTML()}
                     ${renderZoomControlsHTML()}
                     ${renderThemeSwitcherHTML()}
                 </div>
 
                 <!-- Kartu Login Split Frosted Glass -->
-                <div class="relative z-10 w-full max-w-4xl mx-auto glass-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
+                <div class="relative z-10 w-full max-w-4xl mx-auto mt-10 sm:mt-0 glass-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
                     <!-- Panel Kiri: Hero Identitas Sekolah + Background Penuh Burung Enggang -->
                     <div class="md:col-span-6 relative p-7 sm:p-10 text-white flex flex-col justify-between overflow-hidden" style="background: var(--login-hero);">
                         <img src="${HORNBILL_BG_URL}" alt="Enggang"
@@ -1529,6 +1716,7 @@
                                 <i class="fa-solid fa-user-slash mr-1"></i> Keluar Penyamaran
                             </button>` : ""}
 
+                            ${renderInstallAppButtonHTML()}
                             ${renderZoomControlsHTML()}
                             ${renderThemeSwitcherHTML()}
 
@@ -4788,7 +4976,7 @@
 
         // Ekspos seluruh handler ke window agar atribut onclick/onsubmit bekerja di <script type="module">
         Object.assign(window, {
-            setLoginTab, handleLoginSubmit, handleLogout,
+            setLoginTab, handleLoginSubmit, handleLogout, triggerInstallApp,
             impersonateGuru, stopImpersonating,
             switchView, setSearch, globalQuickSearch, toggleThemeMenu, selectTheme, setZoom,
             setSiswaPage, setSiswaPerPage,

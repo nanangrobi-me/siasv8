@@ -337,6 +337,175 @@
             -moz-appearance: textfield;
         }
 
+        /* =========================================================
+           FUTURISTIC ZOOM & CANVA TECTONIC ANIMATIONS (BERANDA)
+        ========================================================= */
+        @keyframes tectonicSlideLeft {
+            0% {
+                opacity: 0;
+                transform: translate3d(-32px, 0, 0) scale(0.94);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(3px, 0, 0) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        @keyframes tectonicSlideRight {
+            0% {
+                opacity: 0;
+                transform: translate3d(32px, 0, 0) scale(0.94);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(-3px, 0, 0) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        @keyframes tectonicSlideUpZoom {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 24px, 0) scale(0.92);
+            }
+            70% {
+                opacity: 1;
+                transform: translate3d(0, -2px, 0) scale(1.015);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        @keyframes futuristicZoomBreath {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.07);
+            }
+        }
+
+        @keyframes futuristicGlowSweep {
+            0% {
+                transform: translateX(-120%) skewX(-18deg);
+                opacity: 0;
+            }
+            40% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateX(220%) skewX(-18deg);
+                opacity: 0;
+            }
+        }
+
+        .tectonic-left {
+            animation: tectonicSlideLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .tectonic-right {
+            animation: tectonicSlideRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .tectonic-up {
+            animation: tectonicSlideUpZoom 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .tectonic-hero-card {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+        }
+
+        .tectonic-hero-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 42%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            pointer-events: none;
+            animation: futuristicGlowSweep 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s 1 both;
+        }
+
+        .tectonic-hero-card:hover {
+            transform: scale(1.012);
+            box-shadow: 0 20px 40px -12px rgba(79, 70, 229, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .tectonic-photo-frame {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+        }
+
+        .tectonic-photo-frame:hover {
+            transform: scale(1.08);
+            box-shadow: 0 14px 28px -6px rgba(99, 102, 241, 0.42);
+        }
+
+        .tectonic-photo-frame:active {
+            transform: scale(0.96);
+        }
+
+        .tectonic-photo-zoom > img,
+        .tectonic-photo-zoom > div {
+            animation: futuristicZoomBreath 7s ease-in-out infinite;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .tectonic-photo-frame:hover .tectonic-photo-zoom > img,
+        .tectonic-photo-frame:hover .tectonic-photo-zoom > div {
+            animation-play-state: paused;
+            transform: scale(1.12);
+        }
+
+        .tectonic-sub-card {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+        }
+
+        .tectonic-sub-card:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .tectonic-sub-card:active {
+            transform: scale(0.985);
+        }
+
+        .tectonic-kpi-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .tectonic-kpi-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 18px 34px -10px rgba(71, 85, 105, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .tectonic-kpi-card:active {
+            transform: scale(0.975);
+        }
+
+        .tectonic-bento-card {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+        }
+
+        .tectonic-bento-card:hover {
+            transform: scale(1.01);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tectonic-left, .tectonic-right, .tectonic-up,
+            .tectonic-hero-card::after,
+            .tectonic-photo-zoom > img, .tectonic-photo-zoom > div {
+                animation: none !important;
+            }
+        }
+
         /* Print Handling (Cetak Bersih Khusus #print-stage) */
         #print-stage {
             display: none;
@@ -1315,20 +1484,22 @@
 
                 guruProfileCardHTML = `
                 <!-- KARTU BIODATA & PROFIL GURU -->
-                <div class="glass-panel relative overflow-hidden p-5 sm:p-6">
+                <div class="glass-panel tectonic-hero-card tectonic-up relative overflow-hidden p-5 sm:p-6">
                     <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-15 blur-3xl"
                          style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));"></div>
                     <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start lg:items-center gap-5">
                         <!-- Foto Profil Guru Besar -->
-                        <div class="shrink-0 p-1 rounded-[24px] shadow-md" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));">
+                        <div class="shrink-0 p-1 rounded-[24px] shadow-md tectonic-left tectonic-photo-frame cursor-pointer" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); animation-delay: 80ms;">
                             <div class="p-0.5 rounded-[20px] bg-white/80 dark:bg-slate-900/80">
-                                ${getUserAvatarHtml(State.currentUser.nama, fotoGuru, "w-20 h-20 sm:w-24 sm:h-24", "rounded-[18px] text-2xl")}
+                                <div class="tectonic-photo-zoom overflow-hidden rounded-[18px]">
+                                    ${getUserAvatarHtml(State.currentUser.nama, fotoGuru, "w-20 h-20 sm:w-24 sm:h-24", "rounded-[18px] text-2xl")}
+                                </div>
                             </div>
                         </div>
 
                         <!-- Identitas & Biodata Mengajar -->
                         <div class="flex-1 min-w-0 w-full text-center sm:text-left space-y-3">
-                            <div class="space-y-1">
+                            <div class="space-y-1 tectonic-right" style="animation-delay: 120ms;">
                                 <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                     <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${esc(State.currentUser.nama)}</h2>
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent-text);">
@@ -1351,7 +1522,7 @@
 
                             <!-- Info Mapel & Kelas -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                                <div class="glass-strong !rounded-2xl px-3.5 py-2.5 text-left">
+                                <div class="glass-strong tectonic-left tectonic-sub-card !rounded-2xl px-3.5 py-2.5 text-left" style="animation-delay: 180ms;">
                                     <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 flex items-center gap-1.5 mb-1.5">
                                         <i class="fa-solid fa-book-open" style="color: var(--accent-text);"></i>
                                         Mata Pelajaran Diampu
@@ -1363,7 +1534,7 @@
                                     </div>
                                 </div>
 
-                                <div class="glass-strong !rounded-2xl px-3.5 py-2.5 text-left">
+                                <div class="glass-strong tectonic-right tectonic-sub-card !rounded-2xl px-3.5 py-2.5 text-left" style="animation-delay: 230ms;">
                                     <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 flex items-center gap-1.5 mb-1.5">
                                         <i class="fa-solid fa-school" style="color: var(--accent-text);"></i>
                                         Kelas Mengajar${waliKelasCodes.length ? " & Wali Kelas" : ""}
@@ -1403,8 +1574,8 @@
 
                 <!-- 4 KPI CARDS (PULSE BENTO STYLE) -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    ${kpis.map(k => `
-                        <div class="glass-panel p-5 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition">
+                    ${kpis.map((k, idx) => `
+                        <div class="glass-panel tectonic-up tectonic-kpi-card p-5 flex flex-col justify-between gap-3" style="animation-delay: ${100 + idx * 75}ms;">
                             <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm" style="background:${k.bg}; color:${k.color};">
                                 <i class="fa-solid ${k.icon} text-base"></i>
                             </div>
@@ -1419,7 +1590,7 @@
 
                 <!-- ASYMMETRIC BENTO ROW: 65% SPLINE CHART + 35% CLASS/ATTENDANCE SUMMARY -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-8 glass-panel p-5 flex flex-col justify-between">
+                    <div class="lg:col-span-8 glass-panel tectonic-left tectonic-bento-card p-5 flex flex-col justify-between" style="animation-delay: 280ms;">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
                                 <h2 class="text-sm font-extrabold">Tren Nilai Rata-rata Akademik</h2>
@@ -1434,7 +1605,7 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-4 glass-panel p-5 flex flex-col justify-between gap-4">
+                    <div class="lg:col-span-4 glass-panel tectonic-right tectonic-bento-card p-5 flex flex-col justify-between gap-4" style="animation-delay: 340ms;">
                         <div>
                             <h2 class="text-sm font-extrabold mb-3">Ringkasan Rombel & Presensi</h2>
                             <div class="space-y-3.5">

@@ -1013,22 +1013,23 @@
 
         function renderThemeSwitcherHTML() {
             return `
-            <div class="relative z-50" onclick="event.stopPropagation()">
+            <div class="relative z-[99996]" onclick="event.stopPropagation()">
                 <button type="button" onclick="window.toggleThemeMenu(event)" class="btn-glass !px-2.5 !py-2" title="Ganti Tema Warna">
                     <i class="fa-solid fa-palette" style="color: var(--accent-text);"></i>
                     <span class="hidden sm:inline text-[11px]">Tema</span>
                 </button>
                 ${State.themeMenuOpen ? `
-                <div class="glass-strong absolute right-0 mt-2 w-48 p-2 z-[99999] space-y-1 shadow-xl">
-                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider opacity-60">Pilih Tema</div>
+                <div class="fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-auto sm:mt-2 w-auto sm:w-52 max-w-[calc(100vw-1.5rem)] p-2 z-[99999] space-y-1 shadow-2xl rounded-2xl border"
+                    style="background: var(--glass-strong); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px); border-color: var(--glass-border);">
+                    <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider opacity-60">Pilih Tema</div>
                     ${THEMES.map(t => `
                         <button type="button" onclick="window.selectTheme('${t.id}')"
-                            class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition ${State.theme === t.id ? 'bg-indigo-500/15' : 'hover:bg-slate-400/10'}">
-                            <span class="flex items-center gap-2">
-                                <span class="w-3.5 h-3.5 rounded-full inline-block shadow-sm" style="background:${t.swatch};"></span>
-                                <span>${t.name}</span>
+                            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${State.theme === t.id ? 'bg-indigo-500/15' : 'hover:bg-slate-400/10'}">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-3.5 h-3.5 rounded-full inline-block shadow-sm shrink-0" style="background:${t.swatch};"></span>
+                                <span class="truncate">${t.name}</span>
                             </span>
-                            ${State.theme === t.id ? '<i class="fa-solid fa-check text-[10px]" style="color:var(--accent-text);"></i>' : ''}
+                            ${State.theme === t.id ? '<i class="fa-solid fa-check text-[10px] shrink-0" style="color:var(--accent-text);"></i>' : ''}
                         </button>
                     `).join("")}
                 </div>` : ""}
@@ -2792,16 +2793,16 @@
                 ${renderVideoGalleryPanelHTML()}
 
                 <!-- 4 KPI CARDS (PULSE BENTO + TEKTONIK & ZOOM) -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     ${kpis.map((k, idx) => `
-                        <div class="glass-panel tectonic-kpi-card tectonic-up p-5 flex flex-col justify-between gap-3 cursor-default" style="animation-delay: ${0.08 + idx * 0.06}s;">
-                            <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm" style="background:${k.bg}; color:${k.color};">
-                                <i class="fa-solid ${k.icon} text-base"></i>
+                        <div class="glass-panel tectonic-kpi-card tectonic-up p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-default" style="animation-delay: ${0.08 + idx * 0.06}s;">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-semibold opacity-65 truncate">${k.title}</div>
+                                <div class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight mt-0.5">${k.value}</div>
+                                <div class="text-[10px] opacity-60 truncate mt-0.5">${k.sub}</div>
                             </div>
-                            <div>
-                                <div class="text-xs font-semibold opacity-65">${k.title}</div>
-                                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">${k.value}</div>
-                                <div class="text-[11px] opacity-60 mt-1">${k.sub}</div>
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-sm shrink-0" style="background:${k.bg}; color:${k.color};">
+                                <i class="fa-solid ${k.icon} text-sm"></i>
                             </div>
                         </div>
                     `).join("")}

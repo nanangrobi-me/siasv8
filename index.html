@@ -223,6 +223,12 @@
             .glass-strong {
                 border-radius: 16px;
             }
+            .glass-input,
+            input,
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
         }
 
         /* Pastikan dialog konfirmasi SweetAlert2 selalu tampil di atas seluruh lapisan UI */
@@ -753,14 +759,14 @@
             const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
             if (isStandalone) return "";
             return `
-            <button type="button" onclick="window.triggerInstallApp()" class="btn-glass !px-2.5 !py-2" title="Pasang ke Layar Utama HP / Desktop Laptop">
+            <button type="button" onclick="window.triggerInstallApp()" class="btn-glass !px-2.5 !py-2" title="Pasang Aplikasi di HP / Desktop">
                 <i class="fa-solid fa-mobile-screen-button" style="color: var(--accent-text);"></i>
                 <span class="hidden sm:inline text-[11px]">Instal App</span>
             </button>`;
         }
 
         // =========================================================
-        // INISIALISASI FIREBASE (HANYA SAAT IS_PREVIEW === false)
+        // INISIALISASI FIREBASE (AUTH, FIRESTORE & STORAGE)
         // =========================================================
         let fbApp = null, fbAuth = null, fbDb = null, fbStorage = null;
         if (!IS_PREVIEW) {
@@ -819,17 +825,7 @@
                 { ID: "N_Ganjil_I-A_Matematika_S001", Semester: "Ganjil", Kelas: "I-A", MataPelajaran: "Matematika", NIS: "S001", Nama: "Ahmad Fauzi", TP1: "84", TP2: "88", TP3: "86", TP4: "90", TP5: "", TP6: "", Sumatif: "87", Projek: "89", NilaiAkhir: 87.33, Predikat: "A", Capaian: "Menunjukkan penguasaan yang sangat baik dalam seluruh tujuan pembelajaran." }
             ],
             MonitoringPengawas: [
-                {
-                    ID: "MON_1700000000001",
-                    Tanggal: new Date().toISOString().replace("T", " ").slice(0, 16),
-                    Pengawas: "Pengawas Sekolah",
-                    Aspek: "Jurnal Mengajar",
-                    Catatan: "Pengisian jurnal mengajar dan presensi harian sudah tertib. Mohon tetap konsisten melengkapi refleksi pembelajaran.",
-                    Status: "Menunggu Tanggapan",
-                    TanggapanAdmin: "",
-                    TanggalTanggapan: "",
-                    AdminPenanggap: ""
-                }
+                { ID: "MON_1700000000001", Tanggal: new Date().toISOString().replace("T", " ").slice(0, 16), Pengawas: "Pengawas Sekolah", Aspek: "Jurnal Mengajar", Catatan: "Pengisian jurnal mengajar dan presensi harian sudah tertib. Mohon tetap konsisten melengkapi refleksi pembelajaran.", Status: "Menunggu Tanggapan", TanggapanAdmin: "", TanggalTanggapan: "", AdminPenanggap: "" }
             ],
             VideoGuru: [],
             LogAktivitas: []
@@ -876,7 +872,7 @@
             activeNilaiSiswa: [],
             rekapZoom: 100,
             cetakZoom: 100,
-            videoUploadMode: "file", // "file" | "link"
+            videoUploadMode: "file",
             videoFilterGuru: "",
             charts: {}
         };
@@ -974,14 +970,22 @@
             return DB.Guru.find(g => g.NIP === State.currentUser.username || g.Nama === State.currentUser.nama) || null;
         }
 
-        function getUserAvatarHtml(nama, fotoUrl = "", sizeClass = "w-9 h-9", textSizeClass = "text-xs", extraClass = "rounded-full") {
-            const initials = esc((nama || "U").trim().slice(0, 2).toUpperCase());
+        function getCurrentUserFotoUrl() {
+            const guru = getCurrentGuruRecord();
+            return guru && guru.FotoUrl ? String(guru.FotoUrl).trim() : "";
+        }
+
+        function getUserAvatarHtml(nama, fotoUrl = "", sizeClass = "w-9 h-9", textClass = "text-xs", shapeClass = "rounded-full") {
+            const initials = esc((nama || "U").slice(0, 2).toUpperCase());
             const cleanUrl = String(fotoUrl || "").trim();
             if (cleanUrl) {
-                return `<img src="${esc(cleanUrl)}" alt="${esc(nama)}" class="${sizeClass} ${extraClass} object-cover shrink-0 border border-white/60 shadow-sm bg-white/60"
-                        onerror="this.onerror=null;this.outerHTML='<div class=\\'${sizeClass} ${extraClass} flex items-center justify-center text-white ${textSizeClass} font-extrabold shrink-0\\' style=\\'background: linear-gradient(135deg, var(--accent-start), var(--accent-end));\\'>${initials}</div>';">`;
+                return `<img src="${esc(cleanUrl)}" alt="${esc(nama || "Foto Profil")}"
+                    class="${sizeClass} ${shapeClass} object-cover shrink-0 shadow-sm bg-white/80"
+                    onerror="this.onerror=null;this.outerHTML='<div class=\\'${sizeClass} ${shapeClass} flex items-center justify-center text-white ${textClass} font-extrabold shrink-0\\' style=\\'background: linear-gradient(135deg, var(--accent-start), var(--accent-end));\\'>${initials}</div>';">`;
             }
-            return `<div class="${sizeClass} ${extraClass} flex items-center justify-center text-white ${textSizeClass} font-extrabold shrink-0" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));">${initials}</div>`;
+            return `<div class="${sizeClass} ${shapeClass} flex items-center justify-center text-white ${textClass} font-extrabold shrink-0" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));">
+                ${initials}
+            </div>`;
         }
 
         // =========================================================
@@ -1041,18 +1045,10 @@
 
         function applyZoom() {
             const root = document.getElementById("app-root");
-            if (root) {
-                const effectiveZoom = window.innerWidth < 640 && State.zoom > 100 ? 100 : State.zoom;
-                root.style.zoom = (effectiveZoom / 100).toString();
-            }
+            if (!root) return;
+            const effectiveZoom = window.innerWidth <= 640 && State.zoom > 100 ? 100 : State.zoom;
+            root.style.zoom = (effectiveZoom / 100).toString();
         }
-
-        window.addEventListener("resize", () => {
-            applyZoom();
-            if (State.currentView === "dashboard" && State.currentUser) {
-                initDashboardCharts();
-            }
-        });
 
         function renderZoomControlsHTML() {
             return `
@@ -1070,104 +1066,89 @@
         }
 
         // =========================================================
-        // FIRESTORE CRUD ABSTRACTION (MENDUKUNG WRITEBATCH & FALLBACK)
+        // FIRESTORE CRUD ABSTRACTION (MENDUKUNG WRITEBATCH 400+ DATA)
         // =========================================================
-        let firestoreLoadPromise = null;
         let isManualLogin = false;
+        let firestoreLoadPromise = null;
 
-        function extractStoredItems(rawJurnalDocs, rawLogDocs) {
-            const jurnalBiasa = [];
-            const monitoringList = [];
-            const videoList = [];
-
-            for (const d of rawJurnalDocs) {
-                if (d && d._isMonitoring) {
-                    monitoringList.push(d);
-                } else if (d && d._isVideoGuru) {
-                    videoList.push(d);
-                } else {
-                    jurnalBiasa.push(d);
-                }
-            }
-
-            for (const d of rawLogDocs) {
-                if (d && d._isMonitoring) {
-                    if (!monitoringList.some(x => x.ID === d.ID)) monitoringList.push(d);
-                } else if (d && d._isVideoGuru) {
-                    if (!videoList.some(x => x.ID === d.ID)) videoList.push(d);
-                }
-            }
-
-            return { jurnalBiasa, monitoringList, videoList };
-        }
-
-        async function loadAllFirestoreData(silent = true) {
+        async function loadAllFirestoreData(silent = false) {
             if (IS_PREVIEW || !fbDb) return;
             if (firestoreLoadPromise) return firestoreLoadPromise;
 
             firestoreLoadPromise = (async () => {
                 if (!silent) showLoader("Memuat data dari Firebase Firestore...");
+                let permissionBlocked = false;
                 try {
                     try {
                         const pengSnap = await getDoc(doc(fbDb, "pengaturan", "sekolah"));
-                        DB.Pengaturan = pengSnap.exists() ? { ...DEFAULT_PENGATURAN, ...pengSnap.data() } : { ...DEFAULT_PENGATURAN };
-                    } catch (_) {
-                        DB.Pengaturan = { ...DEFAULT_PENGATURAN };
+                        if (pengSnap.exists()) {
+                            DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
+                        }
+                    } catch (err) {
+                        if (err?.code === "permission-denied") permissionBlocked = true;
                     }
 
-                    const coreCollections = [
+                    const collections = [
                         { col: "kelas", key: "Kelas" },
                         { col: "guru", key: "Guru" },
                         { col: "mata_pelajaran", key: "MataPelajaran" },
                         { col: "siswa", key: "Siswa" },
+                        { col: "jurnal_mengajar", key: "JurnalMengajar" },
                         { col: "absensi", key: "Absensi" },
-                        { col: "nilai", key: "Nilai" }
+                        { col: "nilai", key: "Nilai" },
+                        { col: "log_aktivitas", key: "LogAktivitas" },
+                        { col: "monitoring_pengawas", key: "MonitoringPengawas" },
+                        { col: "video_guru", key: "VideoGuru" }
                     ];
 
-                    await Promise.all(coreCollections.map(async ({ col, key }) => {
+                    await Promise.all(collections.map(async ({ col, key }) => {
                         try {
                             const snap = await getDocs(collection(fbDb, col));
                             DB[key] = snap.docs.map(d => ({ ...d.data(), _docId: d.id }));
-                        } catch (e) {
-                            console.warn(`Gagal memuat koleksi ${col}:`, e);
+                        } catch (err) {
+                            if (err?.code === "permission-denied") permissionBlocked = true;
+                            console.warn(`Koleksi ${col} tidak dapat dimuat:`, err?.message || err);
                         }
                     }));
 
-                    let rawJurnal = [];
-                    let rawLogs = [];
-                    try {
-                        const jSnap = await getDocs(collection(fbDb, "jurnal_mengajar"));
-                        rawJurnal = jSnap.docs.map(d => ({ ...d.data(), _docId: d.id }));
-                    } catch (_) {}
+                    // Pisahkan catatan monitoring pengawas dan video guru yang disimpan lewat jalur cadangan
+                    const monFromLog = DB.LogAktivitas.filter(x => x._isMonitoring || String(x.ID || "").startsWith("MON_"));
+                    const monFromJurnal = DB.JurnalMengajar.filter(x => x._isMonitoring || String(x.ID || "").startsWith("MON_"));
+                    const vidFromJurnal = DB.JurnalMengajar.filter(x => x._isVideoGuru || String(x.ID || "").startsWith("VID_"));
+                    const vidFromLog = DB.LogAktivitas.filter(x => x._isVideoGuru || String(x.ID || "").startsWith("VID_"));
 
-                    try {
-                        const lSnap = await getDocs(collection(fbDb, "log_aktivitas"));
-                        rawLogs = lSnap.docs.map(d => ({ ...d.data(), _docId: d.id }));
-                    } catch (_) {}
+                    DB.JurnalMengajar = DB.JurnalMengajar.filter(x =>
+                        !x._isMonitoring && !String(x.ID || "").startsWith("MON_") &&
+                        !x._isVideoGuru && !String(x.ID || "").startsWith("VID_")
+                    );
 
-                    const { jurnalBiasa, monitoringList, videoList } = extractStoredItems(rawJurnal, rawLogs);
-                    DB.JurnalMengajar = jurnalBiasa;
+                    const mergedMonMap = new Map();
+                    for (const item of [...DB.MonitoringPengawas, ...monFromLog, ...monFromJurnal]) {
+                        const key = item.ID || item._docId;
+                        if (key) mergedMonMap.set(key, item);
+                    }
+                    DB.MonitoringPengawas = [...mergedMonMap.values()];
+                    DB.MonitoringPengawas.sort((a, b) => String(b.ID || "").localeCompare(String(a.ID || "")));
 
-                    try {
-                        const monSnap = await getDocs(collection(fbDb, "monitoring_pengawas"));
-                        const directMon = monSnap.docs.map(d => ({ ...d.data(), _docId: d.id }));
-                        for (const item of directMon) {
-                            if (!monitoringList.some(x => x.ID === item.ID)) monitoringList.push(item);
-                        }
-                    } catch (_) {}
+                    const mergedVidMap = new Map();
+                    for (const item of [...DB.VideoGuru, ...vidFromJurnal, ...vidFromLog]) {
+                        const key = item.ID || item._docId;
+                        if (key) mergedVidMap.set(key, item);
+                    }
+                    DB.VideoGuru = [...mergedVidMap.values()];
+                    DB.VideoGuru.sort((a, b) => String(b.ID || "").localeCompare(String(a.ID || "")));
 
-                    try {
-                        const vidSnap = await getDocs(collection(fbDb, "video_guru"));
-                        const directVid = vidSnap.docs.map(d => ({ ...d.data(), _docId: d.id }));
-                        for (const item of directVid) {
-                            if (!videoList.some(x => x.ID === item.ID)) videoList.push(item);
-                        }
-                    } catch (_) {}
-
-                    DB.MonitoringPengawas = monitoringList.sort((a, b) => String(b.ID || "").localeCompare(String(a.ID || "")));
-                    DB.VideoGuru = videoList.sort((a, b) => String(b.ID || "").localeCompare(String(a.ID || "")));
-                } catch (err) {
-                    console.error("Gagal memuat Firestore:", err);
+                    if (permissionBlocked && DB.Guru.length === 0 && DB.Siswa.length === 0 && DB.Kelas.length === 0) {
+                        Swal.fire({
+                            title: "Izin Firestore Ditolak",
+                            html: `<div class="text-xs text-left space-y-2 leading-relaxed">
+                                <p>Server Firebase menolak akses baca data (<strong>Missing or insufficient permissions</strong>).</p>
+                                <p>Buka <strong>Firebase Console → Firestore Database → Rules</strong>, pastikan aturan mengizinkan akses lalu klik <strong>Publish</strong>.</p>
+                            </div>`,
+                            icon: "warning",
+                            confirmButtonColor: "#4F46E5"
+                        });
+                    }
                 } finally {
                     if (!silent) hideLoader();
                     firestoreLoadPromise = null;
@@ -1268,53 +1249,61 @@
             const asWali = DB.Kelas.filter(k => k.WaliKelas === name).map(k => k.KodeKelas);
             const asMapel = DB.MataPelajaran.filter(m => m.GuruPengampu === name).map(m => m.Kelas);
             const merged = [...new Set([...asWali, ...asMapel])].filter(Boolean);
-            return merged;
+            return merged.length ? merged : DB.Kelas.map(k => k.KodeKelas);
         }
 
         function getAllowedMapel() {
             if (!State.currentUser || State.currentUser.role === "Admin" || isPengawasRole()) {
-                return [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean))];
+                return [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran))];
             }
             const name = State.currentUser.nama;
-            const guruRec = getCurrentGuruRecord();
-            const assigned = DB.MataPelajaran
-                .filter(m => m.GuruPengampu === name)
-                .map(m => m.NamaMataPelajaran)
-                .filter(Boolean);
+            const mine = [...new Set(DB.MataPelajaran.filter(m => m.GuruPengampu === name).map(m => m.NamaMataPelajaran).filter(Boolean))];
+            if (mine.length) return mine;
 
-            if (assigned.length) {
-                return [...new Set(assigned)];
+            const guru = getCurrentGuruRecord();
+            if (guru && guru.MataPelajaran) {
+                const kat = guru.MataPelajaran.trim();
+                const mapKat = {
+                    "Guru PJOK": ["PJOK"],
+                    "Guru PAI": ["PAI"],
+                    "Guru PAK": ["PAK"],
+                    "Guru Bahasa Inggris": ["Bahasa Inggris"]
+                };
+                if (mapKat[kat]) return mapKat[kat];
+                if (kat !== "Guru Kelas") return [kat];
             }
-
-            const cat = String(guruRec?.MataPelajaran || "").trim();
-            if (cat && cat !== "Guru Kelas") {
-                const cleanMapel = cat.replace(/^Guru\s+/i, "").trim();
-                return cleanMapel ? [cleanMapel] : [];
-            }
-            return [];
+            return [...new Set(DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean))];
         }
 
         function getAllowedAbsenMapel() {
-            const mapelDefaults = ["Guru Kelas", "PJOK", "PAI", "PAK", "Bahasa Inggris"];
-            const mapelFromDB = DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean);
             if (!State.currentUser || State.currentUser.role === "Admin" || isPengawasRole()) {
-                return [...new Set([...mapelDefaults, ...mapelFromDB])];
+                const defaults = ["Guru Kelas", "PJOK", "PAI", "PAK", "Bahasa Inggris"];
+                const fromDB = DB.MataPelajaran.map(m => m.NamaMataPelajaran).filter(Boolean);
+                return [...new Set([...defaults, ...fromDB])];
             }
-            const guruRec = getCurrentGuruRecord();
-            const cat = String(guruRec?.MataPelajaran || "").trim();
-            const mineMapel = getAllowedMapel();
-            if (cat === "Guru Kelas") {
-                return [...new Set(["Guru Kelas", ...mineMapel])];
+            const guru = getCurrentGuruRecord();
+            const kategori = guru ? String(guru.MataPelajaran || "").trim() : "";
+            const name = State.currentUser.nama;
+            const taught = [...new Set(DB.MataPelajaran.filter(m => m.GuruPengampu === name).map(m => m.NamaMataPelajaran).filter(Boolean))];
+
+            if (kategori === "Guru Kelas") {
+                return [...new Set(["Guru Kelas", ...taught])];
             }
-            if (mineMapel.length) {
-                return mineMapel;
-            }
-            const fallback = cat.replace(/^Guru\s+/i, "").trim();
-            return fallback ? [fallback] : ["Guru Kelas"];
+            if (taught.length) return taught;
+
+            const katMap = {
+                "Guru PJOK": "PJOK",
+                "Guru PAI": "PAI",
+                "Guru PAK": "PAK",
+                "Guru Bahasa Inggris": "Bahasa Inggris"
+            };
+            if (katMap[kategori]) return [katMap[kategori]];
+            if (kategori) return [kategori];
+            return ["Guru Kelas"];
         }
 
         // =========================================================
-        // AUTHENTICATION (ADMIN, GURU, & PENGAWAS READ-ONLY)
+        // AUTHENTICATION (ADMIN, GURU & PENGAWAS READ-ONLY)
         // =========================================================
         function setLoginTab(tab) {
             State.loginTab = tab;
@@ -1331,6 +1320,33 @@
                 return;
             }
 
+            if (State.loginTab === "pengawas") {
+                if (!IS_PREVIEW && fbDb) {
+                    try {
+                        const pengSnap = await getDoc(doc(fbDb, "pengaturan", "sekolah"));
+                        if (pengSnap.exists()) {
+                            DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
+                        }
+                    } catch (_) {}
+                }
+                const expectedUser = (DB.Pengaturan.PengawasUser || DEFAULT_PENGATURAN.PengawasUser).trim();
+                const expectedPass = (DB.Pengaturan.PengawasPass || DEFAULT_PENGATURAN.PengawasPass).trim();
+                const pengawasNama = (DB.Pengaturan.PengawasNama || DEFAULT_PENGATURAN.PengawasNama).trim();
+
+                if (idVal.toLowerCase() === expectedUser.toLowerCase() && passVal === expectedPass) {
+                    State.currentUser = { username: expectedUser, nama: pengawasNama, role: "Pengawas" };
+                    State.currentView = "dashboard";
+                    renderApp();
+                    if (!IS_PREVIEW) {
+                        loadAllFirestoreData(true);
+                        logActivity("Login Pengawas: " + pengawasNama);
+                    }
+                    return;
+                }
+                Swal.fire("Login Pengawas Gagal", "Email/NIP atau kata sandi pengawas tidak sesuai.", "error");
+                return;
+            }
+
             if (IS_PREVIEW) {
                 if (State.loginTab === "admin") {
                     if (idVal === "admin@sdn011.sch.id" && passVal === "admin123") {
@@ -1341,7 +1357,7 @@
                     }
                     Swal.fire("Login Preview Gagal", "Gunakan admin@sdn011.sch.id / admin123 pada Mode Preview.", "error");
                     return;
-                } else if (State.loginTab === "guru") {
+                } else {
                     const guru = DB.Guru.find(g => g.NIP === idVal && g.hasAccount && g.password === passVal);
                     if (guru) {
                         State.currentUser = { username: guru.NIP, nama: guru.Nama, role: "Guru" };
@@ -1351,24 +1367,17 @@
                     }
                     Swal.fire("Login Guru Gagal", "NIP atau kata sandi guru tidak cocok. (Demo: 198712222015031001 / guru123)", "error");
                     return;
-                } else {
-                    const pUser = (DB.Pengaturan.PengawasUser || DEFAULT_PENGATURAN.PengawasUser).trim();
-                    const pPass = (DB.Pengaturan.PengawasPass || DEFAULT_PENGATURAN.PengawasPass).trim();
-                    const pNama = (DB.Pengaturan.PengawasNama || DEFAULT_PENGATURAN.PengawasNama).trim();
-                    if (idVal.toLowerCase() === pUser.toLowerCase() && passVal === pPass) {
-                        State.currentUser = { username: pUser, nama: pNama, role: "Pengawas" };
-                        State.currentView = "dashboard";
-                        renderApp();
-                        return;
-                    }
-                    Swal.fire("Login Pengawas Gagal", `Email/NIP atau kata sandi pengawas tidak cocok. (Demo: ${pUser} / ${pPass})`, "error");
-                    return;
                 }
             }
 
             isManualLogin = true;
-            const loginBtn = e.target?.querySelector('button[type="submit"]');
-            if (loginBtn) loginBtn.disabled = true;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Memverifikasi...`;
+            }
+
             try {
                 if (State.loginTab === "admin") {
                     if (!fbAuth) throw new Error("Firebase Auth belum diinisialisasi.");
@@ -1382,7 +1391,7 @@
                     renderApp();
                     loadAllFirestoreData(true);
                     logActivity("Login Admin: " + State.currentUser.username);
-                } else if (State.loginTab === "guru") {
+                } else {
                     if (!fbDb) throw new Error("Firebase Firestore belum diinisialisasi.");
                     const guruSnap = await getDoc(doc(fbDb, "guru", sanitizeDocId(idVal)));
                     if (!guruSnap.exists()) {
@@ -1392,36 +1401,21 @@
                     if (!g.hasAccount || g.password !== passVal) {
                         throw new Error("Akun belum diaktifkan Admin atau kata sandi salah.");
                     }
+                    DB.Guru = [{ ...g, _docId: guruSnap.id }];
                     State.currentUser = { username: g.NIP, nama: g.Nama, role: "Guru" };
-                    const existingGuruIdx = DB.Guru.findIndex(x => x.NIP === g.NIP);
-                    if (existingGuruIdx >= 0) DB.Guru[existingGuruIdx] = { ...g, _docId: guruSnap.id };
-                    else DB.Guru.push({ ...g, _docId: guruSnap.id });
                     State.currentView = "dashboard";
                     renderApp();
                     loadAllFirestoreData(true);
                     logActivity("Login Guru: " + g.Nama);
-                } else {
-                    if (!fbDb) throw new Error("Firebase Firestore belum diinisialisasi.");
-                    const pengSnap = await getDoc(doc(fbDb, "pengaturan", "sekolah"));
-                    const cfg = pengSnap.exists() ? { ...DEFAULT_PENGATURAN, ...pengSnap.data() } : { ...DEFAULT_PENGATURAN };
-                    DB.Pengaturan = cfg;
-                    const pUser = String(cfg.PengawasUser || DEFAULT_PENGATURAN.PengawasUser).trim();
-                    const pPass = String(cfg.PengawasPass || DEFAULT_PENGATURAN.PengawasPass).trim();
-                    const pNama = String(cfg.PengawasNama || DEFAULT_PENGATURAN.PengawasNama).trim();
-                    if (idVal.toLowerCase() !== pUser.toLowerCase() || passVal !== pPass) {
-                        throw new Error("Email/NIP atau kata sandi Pengawas tidak sesuai.");
-                    }
-                    State.currentUser = { username: pUser, nama: pNama, role: "Pengawas" };
-                    State.currentView = "dashboard";
-                    renderApp();
-                    loadAllFirestoreData(true);
-                    logActivity("Login Pengawas: " + pNama);
                 }
             } catch (err) {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origBtnHtml;
+                }
                 Swal.fire("Otentikasi Gagal", err.message || "Periksa kembali akun Anda.", "error");
             } finally {
                 isManualLogin = false;
-                if (loginBtn) loginBtn.disabled = false;
             }
         }
 
@@ -1487,28 +1481,26 @@
         // RENDER HALAMAN LOGIN (FROSTED GLASS + BURUNG ENGGANG)
         // =========================================================
         function renderLoginHTML() {
-            const tabMeta = {
+            const tabConfig = {
                 admin: { label: "Email Admin", type: "email", icon: "fa-envelope", placeholder: "admin@sdn011.sch.id" },
                 guru: { label: "NIP Guru", type: "text", icon: "fa-id-card", placeholder: "Masukkan NIP Anda" },
                 pengawas: { label: "Email / NIP Pengawas", type: "text", icon: "fa-user-check", placeholder: "pengawas@sdn011.sch.id" }
-            }[State.loginTab];
+            };
+            const activeTabCfg = tabConfig[State.loginTab] || tabConfig.admin;
 
             return `
             <div class="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-x-hidden">
-                <!-- Background Transparan Penuh Burung Enggang Kalimantan -->
                 <img src="${HORNBILL_BG_URL}" alt="Burung Enggang Kalimantan"
                      class="pointer-events-none select-none fixed inset-0 w-full h-full object-cover object-center opacity-20"
                      onerror="this.style.display='none'">
-                <!-- Kontrol Tema, Instal App & Zoom Pojok Kanan Atas -->
-                <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1.5 sm:gap-2">
+
+                <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
                     ${renderInstallAppButtonHTML()}
                     ${renderZoomControlsHTML()}
                     ${renderThemeSwitcherHTML()}
                 </div>
 
-                <!-- Kartu Login Split Frosted Glass -->
-                <div class="relative z-10 w-full max-w-4xl mx-auto mt-10 sm:mt-0 glass-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
-                    <!-- Panel Kiri: Hero Identitas Sekolah + Background Penuh Burung Enggang -->
+                <div class="relative z-10 w-full max-w-4xl mx-auto glass-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
                     <div class="md:col-span-6 relative p-7 sm:p-10 text-white flex flex-col justify-between overflow-hidden" style="background: var(--login-hero);">
                         <img src="${HORNBILL_BG_URL}" alt="Enggang"
                              class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-25 mix-blend-luminosity"
@@ -1542,14 +1534,12 @@
                         </div>
                     </div>
 
-                    <!-- Panel Kanan: Form Login Hybrid (Admin, Guru, Pengawas) -->
                     <div class="md:col-span-6 p-7 sm:p-9 flex flex-col justify-center bg-white/65 dark:bg-slate-900/55 backdrop-blur-xl">
                         <div class="mb-5">
                             <h2 class="text-xl font-extrabold tracking-tight">Selamat Datang</h2>
                             <p class="text-xs opacity-70 mt-1">Pilih jenis akun untuk masuk ke sistem administrasi.</p>
                         </div>
 
-                        <!-- Tab Pilihan Admin / Guru / Pengawas -->
                         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl mb-5" style="background: var(--accent-soft);">
                             <button type="button" onclick="window.setLoginTab('admin')"
                                 class="py-2 rounded-xl text-xs font-bold transition ${State.loginTab === 'admin' ? 'text-white shadow-sm' : 'opacity-70'}"
@@ -1571,12 +1561,12 @@
                         <form onsubmit="window.handleLoginSubmit(event)" class="space-y-4">
                             <div>
                                 <label class="block text-[11px] font-bold uppercase tracking-wider opacity-70 mb-1.5">
-                                    ${tabMeta.label}
+                                    ${activeTabCfg.label}
                                 </label>
                                 <div class="relative">
-                                    <i class="fa-solid ${tabMeta.icon} absolute left-3.5 top-1/2 -translate-y-1/2 text-xs opacity-50"></i>
-                                    <input id="login-id" type="${tabMeta.type}" required
-                                        placeholder="${tabMeta.placeholder}"
+                                    <i class="fa-solid ${activeTabCfg.icon} absolute left-3.5 top-1/2 -translate-y-1/2 text-xs opacity-50"></i>
+                                    <input id="login-id" type="${activeTabCfg.type}" required
+                                        placeholder="${activeTabCfg.placeholder}"
                                         class="glass-input w-full pl-9 py-2.5">
                                 </div>
                             </div>
@@ -1600,7 +1590,7 @@
                             <div class="font-bold text-amber-800 dark:text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> Akun Uji Coba Preview:</div>
                             <div class="opacity-80"><strong>Admin:</strong> admin@sdn011.sch.id / <code>admin123</code></div>
                             <div class="opacity-80"><strong>Guru:</strong> 198712222015031001 / <code>guru123</code></div>
-                            <div class="opacity-80"><strong>Pengawas:</strong> ${esc(DB.Pengaturan.PengawasUser)} / <code>${esc(DB.Pengaturan.PengawasPass)}</code></div>
+                            <div class="opacity-80"><strong>Pengawas:</strong> pengawas@sdn011.sch.id / <code>pengawas123</code></div>
                         </div>` : ""}
                     </div>
                 </div>
@@ -1637,14 +1627,11 @@
             const activeMeta = menus.find(m => m.id === State.currentView) || menus[0];
             const groups = ["MENU", "AKADEMIK", "PENGATURAN"];
             const mobileQuickMenus = menus.slice(0, 4);
-            const activeGuru = getCurrentGuruRecord();
 
             return `
             <div class="min-h-screen p-3 sm:p-5 max-w-[1440px] mx-auto flex gap-4 sm:gap-5">
-                <!-- DESKTOP FLOATING DETACHED SIDEBAR (ALA PULSE) -->
                 <aside class="desktop-sidebar w-64 shrink-0 glass-panel p-4 flex-col justify-between sticky top-5 h-[calc(100vh-2.5rem)]">
                     <div class="overflow-y-auto pr-1 space-y-5">
-                        <!-- Brand Logo -->
                         <div class="flex items-center gap-3 px-2 pt-1">
                             ${getSchoolLogoHtml("w-10 h-10")}
                             <div class="min-w-0">
@@ -1653,7 +1640,6 @@
                             </div>
                         </div>
 
-                        <!-- Grouped Navigation -->
                         ${groups.map(grp => {
                             const grpItems = menus.filter(m => m.group === grp);
                             if (!grpItems.length) return "";
@@ -1673,11 +1659,10 @@
                         }).join("")}
                     </div>
 
-                    <!-- User Profile Footer Card -->
                     <div class="mt-3 pt-3 border-t border-slate-300/30">
                         <div class="glass-strong !rounded-2xl p-2.5 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                ${getUserAvatarHtml(State.currentUser.nama, activeGuru ? activeGuru.FotoUrl : "", "w-9 h-9", "text-xs")}
+                                ${getUserAvatarHtml(State.currentUser.nama, getCurrentUserFotoUrl(), "w-9 h-9", "text-xs")}
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold truncate">${esc(State.currentUser.nama)}</div>
                                     <div class="text-[10px] opacity-65 truncate">${esc(State.currentUser.role)}</div>
@@ -1690,15 +1675,13 @@
                     </div>
                 </aside>
 
-                <!-- MAIN WORKSPACE -->
                 <div class="flex-1 min-w-0 flex flex-col gap-4 main-workspace-pad">
-                    <!-- TOP HEADER BAR ALA PULSE -->
                     <header class="glass-panel relative z-50 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">${esc(activeMeta.label)}</h1>
-                                ${IS_PREVIEW ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold"><i class="fa-solid fa-flask mr-1"></i>Mode Preview</span>` : ""}
                                 ${isPengawasRole() ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 text-[10px] font-bold"><i class="fa-solid fa-eye mr-1"></i>Mode Pantau (Read-Only)</span>` : ""}
+                                ${IS_PREVIEW ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold"><i class="fa-solid fa-flask mr-1"></i>Mode Preview</span>` : ""}
                             </div>
                             <p class="text-[11px] opacity-65 truncate">${esc(DB.Pengaturan.Sekolah)} — Selamat datang, ${esc(State.currentUser.nama)}</p>
                         </div>
@@ -1727,12 +1710,10 @@
                         </div>
                     </header>
 
-                    <!-- AREA KONTEN DINAMIS -->
                     <main id="view-content" class="flex-1 relative z-10"></main>
                 </div>
             </div>
 
-            <!-- MOBILE BOTTOM NAVIGATION BAR (MELAYANG KACA) -->
             <nav class="mobile-bottom-nav fixed bottom-3 left-3 right-3 z-[99992] glass-strong px-2 py-1.5 items-center justify-around">
                 ${mobileQuickMenus.map(m => `
                     <button type="button" onclick="window.switchView('${m.id}')"
@@ -1773,81 +1754,80 @@
         }
 
         // =========================================================
-        // 1. BERANDA (BIODATA GURU + VIDEO GURU + MONITORING PENGAWAS)
+        // 1. BERANDA (PULSE BENTO DASHBOARD + KARTU PROFIL GURU)
         // =========================================================
         function renderGuruBiodataCardHTML() {
             if (!State.currentUser || State.currentUser.role !== "Guru") return "";
             const g = getCurrentGuruRecord();
             const nama = g?.Nama || State.currentUser.nama;
-            const nip = g?.NIP || State.currentUser.username || "-";
-            const kategori = g?.MataPelajaran || "Guru";
+            const nip = g?.NIP || State.currentUser.username;
+            const kategori = g?.MataPelajaran || "Tenaga Pendidik";
             const status = g?.Status || "Aktif";
             const email = g?.Email || "";
             const fotoUrl = g?.FotoUrl || "";
 
-            const mapelDiampu = getAllowedMapel();
-            const kelasDiampu = getAllowedClasses();
+            const mapelDiampu = [...new Set(
+                DB.MataPelajaran.filter(m => m.GuruPengampu === nama).map(m => m.NamaMataPelajaran).filter(Boolean)
+            )];
             const waliKelas = DB.Kelas.filter(k => k.WaliKelas === nama).map(k => k.KodeKelas);
+            const kelasMapel = DB.MataPelajaran.filter(m => m.GuruPengampu === nama).map(m => m.Kelas);
+            const kelasDiampu = [...new Set([...waliKelas, ...kelasMapel])].filter(Boolean);
             const myVideos = DB.VideoGuru.filter(v => v.NIP === nip || v.Guru === nama);
 
             return `
-            <div class="glass-panel tectonic-hero-card p-5 sm:p-6">
-                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                    <!-- Foto Profil Besar (Efek Tektonik Kiri & Zoom In/Out) -->
+            <div class="glass-panel tectonic-hero-card p-3.5 sm:p-4">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3.5 sm:gap-4">
                     <div class="tectonic-left relative shrink-0" style="animation-delay: 0.05s;">
-                        <div class="tectonic-avatar-frame p-1 rounded-[24px] shadow-md" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));">
-                            ${getUserAvatarHtml(nama, fotoUrl, "w-20 h-20 sm:w-24 sm:h-24", "text-2xl", "rounded-[20px]")}
+                        <div class="tectonic-avatar-frame p-1 rounded-[20px] shadow-md" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));">
+                            ${getUserAvatarHtml(nama, fotoUrl, "w-16 h-16 sm:w-20 sm:h-20", "text-xl", "rounded-[16px]")}
                         </div>
                     </div>
 
-                    <!-- Biodata & Penugasan Mengajar (Efek Tektonik Kanan) -->
-                    <div class="flex-1 min-w-0 text-center sm:text-left space-y-3 tectonic-right" style="animation-delay: 0.12s;">
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex-1 min-w-0 text-center sm:text-left space-y-2 tectonic-right" style="animation-delay: 0.12s;">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                    <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${esc(nama)}</h2>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15" style="color: var(--accent-text);">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                                    <h2 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">${esc(nama)}</h2>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15" style="color: var(--accent-text);">
                                         ${esc(kategori)}
                                     </span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                                         ${esc(status)}
                                     </span>
                                 </div>
-                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs opacity-75 mt-1 font-medium">
-                                    <span><i class="fa-solid fa-id-card mr-1.5" style="color: var(--accent-text);"></i>NIP. <strong>${esc(nip)}</strong></span>
-                                    ${email ? `<span><i class="fa-solid fa-envelope mr-1.5 opacity-70"></i>${esc(email)}</span>` : ""}
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-0.5 text-[11px] opacity-75 mt-0.5 font-medium">
+                                    <span><i class="fa-solid fa-id-card mr-1" style="color: var(--accent-text);"></i>NIP. <strong>${esc(nip)}</strong></span>
+                                    ${email ? `<span><i class="fa-solid fa-envelope mr-1 opacity-70"></i>${esc(email)}</span>` : ""}
                                 </div>
                             </div>
 
-                            <!-- Tombol Unggah Video Dokumentasi / Pembelajaran -->
-                            <button type="button" onclick="window.openUploadVideoModal()" class="btn-pulse shrink-0 self-center sm:self-start">
+                            <button type="button" onclick="window.openUploadVideoModal()" class="btn-pulse !py-1.5 !px-3.5 !text-xs shrink-0 self-center sm:self-start">
                                 <i class="fa-solid fa-video"></i> Unggah Video
-                                ${myVideos.length ? `<span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">${myVideos.length}</span>` : ""}
+                                ${myVideos.length ? `<span class="px-1.5 py-0.2 rounded-full bg-white/25 text-[10px]">${myVideos.length}</span>` : ""}
                             </button>
                         </div>
 
-                        <!-- Kartu Ringkasan Mata Pelajaran & Kelas Mengajar -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                            <div class="glass-strong !rounded-2xl p-3.5 text-left tectonic-left" style="animation-delay: 0.22s;">
-                                <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1.5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-start">
+                            <div class="glass-strong !rounded-xl px-3 py-2 text-left tectonic-left" style="animation-delay: 0.22s;">
+                                <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1">
                                     <i class="fa-solid fa-book-open mr-1" style="color: var(--accent-text);"></i>Mata Pelajaran Diampu
                                 </div>
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex flex-wrap gap-1">
                                     ${mapelDiampu.length
-                                        ? mapelDiampu.map(m => `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-500/12" style="color: var(--accent-text);">${esc(m)}</span>`).join("")
+                                        ? mapelDiampu.map(m => `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-500/12 leading-snug" style="color: var(--accent-text);">${esc(m)}</span>`).join("")
                                         : `<span class="text-xs font-semibold opacity-75">${esc(kategori)}</span>`}
                                 </div>
                             </div>
 
-                            <div class="glass-strong !rounded-2xl p-3.5 text-left tectonic-right" style="animation-delay: 0.28s;">
-                                <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1.5">
+                            <div class="glass-strong !rounded-xl px-3 py-2 text-left tectonic-right" style="animation-delay: 0.28s;">
+                                <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1">
                                     <i class="fa-solid fa-school mr-1" style="color: var(--accent-text);"></i>Kelas Mengajar
                                 </div>
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex flex-wrap gap-1">
                                     ${kelasDiampu.length
                                         ? kelasDiampu.map(k => {
                                             const isWali = waliKelas.includes(k);
-                                            return `<span class="px-2.5 py-1 rounded-xl text-xs font-bold ${isWali ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'}">${esc(k)}${isWali ? " (Wali Kelas)" : ""}</span>`;
+                                            return `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold leading-snug ${isWali ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'}">${esc(k)}${isWali ? " (Wali Kelas)" : ""}</span>`;
                                         }).join("")
                                         : `<span class="text-xs opacity-65">Belum ada kelas terdaftar</span>`}
                                 </div>
@@ -1855,34 +1835,34 @@
                         </div>
 
                         ${myVideos.length ? `
-                        <div class="pt-1 text-left">
-                            <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-2">
+                        <div class="text-left pt-0.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1">
                                 <i class="fa-solid fa-film mr-1" style="color: var(--accent-text);"></i>Video Saya (${myVideos.length})
                             </div>
-                            <div class="flex gap-2.5 overflow-x-auto pb-1">
+                            <div class="grid grid-cols-1 sm:flex gap-2 sm:overflow-x-auto pb-0.5">
                                 ${myVideos.map(v => {
                                     const realIdx = DB.VideoGuru.findIndex(x => x.ID === v.ID);
                                     const parsed = parseVideoEmbedUrl(v.VideoUrl);
                                     const thumbSrc = v.ThumbUrl || parsed?.thumb || "";
                                     return `
-                                    <div class="glass-strong !rounded-2xl p-2 flex items-center gap-2.5 shrink-0 max-w-[260px]">
+                                    <div class="glass-strong !rounded-xl p-1.5 flex items-center gap-2 w-full sm:w-auto sm:shrink-0 sm:max-w-[245px]">
                                         <button type="button" onclick="window.openVideoPlayerModal(${realIdx})"
-                                            class="w-16 h-11 rounded-xl overflow-hidden bg-slate-900 relative flex items-center justify-center shrink-0 group cursor-pointer">
+                                            class="w-14 h-9 rounded-lg overflow-hidden bg-slate-900 relative flex items-center justify-center shrink-0 group cursor-pointer">
                                             ${thumbSrc
                                                 ? `<img src="${esc(thumbSrc)}" loading="lazy" alt="" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition">`
                                                 : `<div class="w-full h-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));"></div>`}
-                                            <span class="w-6 h-6 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-[10px] shadow absolute">
+                                            <span class="w-5 h-5 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-[9px] shadow absolute">
                                                 <i class="fa-solid fa-play ml-0.5"></i>
                                             </span>
                                         </button>
                                         <div class="min-w-0 flex-1">
-                                            <button type="button" onclick="window.openVideoPlayerModal(${realIdx})" class="text-xs font-bold truncate block text-left hover:underline w-full">
+                                            <button type="button" onclick="window.openVideoPlayerModal(${realIdx})" class="text-[11px] font-bold truncate block text-left hover:underline w-full leading-tight">
                                                 ${esc(v.Judul)}
                                             </button>
                                             <div class="text-[10px] opacity-65 truncate">${esc(v.Tanggal || "")}${v.Format ? ` • ${esc(v.Format)}` : ""}</div>
                                         </div>
-                                        <button type="button" onclick="window.deleteVideoGuru(${realIdx})" class="w-7 h-7 rounded-lg hover:bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0" title="Hapus Video">
-                                            <i class="fa-solid fa-trash text-[11px]"></i>
+                                        <button type="button" onclick="window.deleteVideoGuru(${realIdx})" class="w-6 h-6 rounded-lg hover:bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0" title="Hapus Video">
+                                            <i class="fa-solid fa-trash text-[10px]"></i>
                                         </button>
                                     </div>`;
                                 }).join("")}
@@ -2829,7 +2809,7 @@
 
                 <!-- ASYMMETRIC BENTO ROW: 65% SPLINE CHART + 35% CLASS/ATTENDANCE SUMMARY -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-8 glass-panel tectonic-bento-card tectonic-left p-5 flex flex-col justify-between" style="animation-delay: 0.25s;">
+                    <div class="lg:col-span-8 glass-panel tectonic-bento-card tectonic-left p-4 sm:p-5 flex flex-col justify-between min-w-0" style="animation-delay: 0.25s;">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
                                 <h2 class="text-sm font-extrabold">Tren Nilai Rata-rata Akademik</h2>
@@ -2839,12 +2819,12 @@
                                 ${isPengawas ? "Lihat Nilai" : "Kelola Nilai"} <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </button>
                         </div>
-                        <div class="h-60 w-full relative">
+                        <div class="h-56 sm:h-60 w-full max-w-full overflow-hidden relative">
                             <canvas id="dashboard-nilai-chart"></canvas>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-4 glass-panel tectonic-bento-card tectonic-right p-5 flex flex-col justify-between gap-4" style="animation-delay: 0.3s;">
+                    <div class="lg:col-span-4 glass-panel tectonic-bento-card tectonic-right p-4 sm:p-5 flex flex-col justify-between gap-4 min-w-0" style="animation-delay: 0.3s;">
                         <div>
                             <h2 class="text-sm font-extrabold mb-3">Ringkasan Rombel & Presensi</h2>
                             <div class="space-y-3.5">

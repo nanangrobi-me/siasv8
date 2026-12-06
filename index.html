@@ -814,6 +814,7 @@
             siswaPage: 1,
             siswaPerPage: 50,
             selectedSiswaIds: new Set(),
+            selectedCPTPIds: new Set(),
             activeAbsenSiswa: [],
             activeNilaiSiswa: [],
             rekapZoom: 100,
@@ -3751,23 +3752,117 @@
         // =========================================================
         // 5B. BANK CP & TP KURIKULUM MERDEKA (TERINTEGRASI JURNAL & NILAI)
         // =========================================================
-        function getCPTPHTML() {
-            const isGuru = State.currentUser?.role === "Guru";
+        function getCPTPKey(item) {
+            return item._docId || sanitizeDocId(item.ID);
+        }
+
+        function canUserEditCPTP(item) {
+            if (isPengawasRole()) return false;
             const isAdmin = State.currentUser?.role === "Admin";
-            const isPengawas = isPengawasRole();
-            const allowedClasses = getAllowedClasses();
+            if (isAdmin) return true;
+            const isGuru = State.currentUser?.role === "Guru";
+            if (!isGuru) return false;
+            const allowedClasses = getAllowedClasses().map(c => normalizeKelasKey(c));
+            const allowedMapel = getAllowedMapel();
+            const isOwnCreator = !item.GuruPembuat || item.GuruPembuat === State.currentUser.nama;
+            const isAllowedClass = allowedClasses.includes(normalizeKelasKey(item.Kelas));
+            const isAllowedSubject = allowedMapel.some(m => isMapelAliasMatch(m, item.MataPelajaran));
+            return isOwnCreator || isAllowedClass || isAllowedSubject;
+        }
+
+        function getFilteredCPTPRows() {
+            const isGuru = State.currentUser?.role === "Guru";
+            const allowedClasses = getAllowedClasses().map(c => normalizeKelasKey(c));
             const allowedMapel = getAllowedMapel();
             const q = (State.searchTerms.cptp || "").toLowerCase();
+
+            return DB.BankCPTP
+                .map((item, realIdx) => ({ ...item, realIdx, _key: getCPTPKey(item) }))
+                .filter(item => !isGuru || allowedClasses.includes(normalizeKelasKey(item.Kelas)) || allowedMapel.some(m => isMapelAliasMatch(m, item.MataPelajaran)))
+                .filter(item => !State.cptpFilterKelas || normalizeKelasKey(item.Kelas) === normalizeKelasKey(State.cptpFilterKelas))
+                .filter(item => !State.cptpFilterSemester || item.Semester === State.cptpFilterSemester)
+                .filter(item => !q || `${item.Fase} ${item.Kelas} ${item.MataPelajaran} ${item.Elemen} ${item.CP} ${item.KodeTP} ${item.DeskripsiTP}`.toLowerCase().includes(q));
+        }
+
+        function toggleSelectCPTP(docKey, checked) {
+            if (checked) State.selectedCPTPIds.add(docKey);
+            else State.selectedCPTPIds.delete(docKey);
+            renderCurrentView();
+        }
+
+        function toggleSelectAllCPTP(checked) {
+            const rows = getFilteredCPTPRows().filter(canUserEditCPTP);
+            for (const item of rows) {
+                if (checked) State.selectedCPTPIds.add(item._key);
+                else State.selectedCPTPIds.delete(item._key);
+            }
+            renderCurrentView();
+        }
+
+        function clearSelectedCPTP() {
+            State.selectedCPTPIds.clear();
+            renderCurrentView();
+        }
+
+        function deleteSelectedCPTP() {
+            if (isPengawasRole()) return;
+            const editableMap = new Map(
+                DB.BankCPTP.filter(canUserEditCPTP).map(item => [getCPTPKey(item), item])
+            );
+            const keysToDelete = [...State.selectedCPTPIds].filter(k => editableMap.has(k));
+            if (!keysToDelete.length) {
+                State.selectedCPTPIds.clear();
+                renderCurrentView();
+                return;
+            }
+
+            Swal.fire({
+                title: `Hapus ${keysToDelete.length} Data CP & TP?`,
+                text: "Seluruh CP & TP yang dicentang akan dihapus secara permanen.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#EF4444",
+                cancelButtonColor: "#64748B",
+                confirmButtonText: `Ya, Hapus (${keysToDelete.length})`,
+                cancelButtonText: "Batal"
+            }).then(async (r) => {
+                if (r.isConfirmed) {
+                    showLoader(`Menghapus ${keysToDelete.length} data CP & TP...`);
+                    try {
+                        const targetIds = keysToDelete.map(k => {
+                            const it = editableMap.get(k);
+                            return it._docId || it.ID;
+                        });
+                        for (const colName of ["bank_cp_tp", "jurnal_mengajar", "log_aktivitas"]) {
+                            try { await deleteFirestoreBatch(colName, targetIds); } catch (_) {}
+                        }
+                        const delSet = new Set(keysToDelete);
+                        DB.BankCPTP = DB.BankCPTP.filter(item => !delSet.has(getCPTPKey(item)));
+                        State.selectedCPTPIds.clear();
+                        renderApp();
+                        Swal.fire("Terhapus", `${keysToDelete.length} data CP & TP berhasil dihapus.`, "success");
+                    } catch (err) {
+                        Swal.fire("Gagal Menghapus", err.message || "Gagal menghapus data CP & TP.", "error");
+                    } finally {
+                        hideLoader();
+                    }
+                }
+            });
+        }
+
+        function getCPTPHTML() {
+            const isGuru = State.currentUser?.role === "Guru";
+            const isPengawas = isPengawasRole();
+            const allowedClasses = getAllowedClasses();
 
             const optKelas = DB.Kelas.filter(k => !isGuru || allowedClasses.includes(k.KodeKelas))
                 .map(k => `<option value="${esc(k.KodeKelas)}" ${State.cptpFilterKelas === k.KodeKelas ? "selected" : ""}>${esc(k.KodeKelas)}</option>`).join("");
 
-            const rows = DB.BankCPTP
-                .map((item, realIdx) => ({ ...item, realIdx }))
-                .filter(item => !isGuru || allowedClasses.includes(item.Kelas) || allowedMapel.includes(item.MataPelajaran))
-                .filter(item => !State.cptpFilterKelas || item.Kelas === State.cptpFilterKelas)
-                .filter(item => !State.cptpFilterSemester || item.Semester === State.cptpFilterSemester)
-                .filter(item => !q || `${item.Fase} ${item.Kelas} ${item.MataPelajaran} ${item.Elemen} ${item.CP} ${item.KodeTP} ${item.DeskripsiTP}`.toLowerCase().includes(q));
+            const rows = getFilteredCPTPRows();
+            const editableRows = rows.filter(canUserEditCPTP);
+            const validKeys = new Set(DB.BankCPTP.filter(canUserEditCPTP).map(getCPTPKey));
+            const selectedCount = [...State.selectedCPTPIds].filter(k => validKeys.has(k)).length;
+            const allVisibleChecked = editableRows.length > 0 && editableRows.every(item => State.selectedCPTPIds.has(item._key));
 
             return `
             <div class="glass-panel p-5 space-y-4">
@@ -3791,11 +3886,27 @@
 
                     ${!isPengawas ? `
                     <div class="flex flex-wrap items-center gap-2">
+                        ${selectedCount > 0 ? `
+                            <button type="button" onclick="event.stopPropagation(); window.deleteSelectedCPTP()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i> Hapus (${selectedCount})
+                            </button>
+                        ` : ""}
                         <button type="button" onclick="window.downloadTemplateExcel('cptp')" class="btn-glass"><i class="fa-solid fa-file-arrow-down"></i> Template</button>
                         <button type="button" onclick="window.openImportExcelModal('cptp')" class="btn-glass"><i class="fa-solid fa-file-import"></i> Import Excel</button>
                         <button type="button" onclick="window.openCPTPModal(null)" class="btn-pulse"><i class="fa-solid fa-plus"></i> Tambah CP & TP</button>
                     </div>` : ""}
                 </div>
+
+                ${!isPengawas && selectedCount > 0 ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl text-xs" style="background: var(--accent-soft);">
+                    <span class="font-semibold">
+                        <i class="fa-solid fa-square-check mr-1.5" style="color: var(--accent-text);"></i>
+                        <strong>${selectedCount}</strong> item CP & TP dicentang.
+                    </span>
+                    <button type="button" onclick="window.clearSelectedCPTP()" class="font-semibold opacity-75 hover:opacity-100">
+                        Batalkan pilihan
+                    </button>
+                </div>` : ""}
 
                 <div class="overflow-x-auto rounded-2xl border border-slate-300/30">
                     <table class="w-full text-xs text-left">
@@ -3806,19 +3917,29 @@
                                 <th class="px-4 py-3 min-w-[210px]">Capaian Pembelajaran (CP)</th>
                                 <th class="px-4 py-3 min-w-[230px]">Tujuan Pembelajaran (TP)</th>
                                 <th class="px-4 py-3 text-center">Keterlaksanaan</th>
-                                ${!isPengawas ? `<th class="px-4 py-3 text-center">Aksi</th>` : ""}
+                                ${!isPengawas ? `
+                                <th class="px-4 py-3 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-center gap-2">
+                                        <span>Aksi</span>
+                                        <input type="checkbox" ${allVisibleChecked ? "checked" : ""}
+                                            onchange="window.toggleSelectAllCPTP(this.checked)"
+                                            title="Centang semua baris"
+                                            class="w-4 h-4 rounded accent-indigo-600 cursor-pointer align-middle">
+                                    </div>
+                                </th>` : ""}
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-300/25">
                             ${rows.length ? rows.map(item => {
                                 const taughtCount = DB.JurnalMengajar.filter(j =>
-                                    j.Kelas === item.Kelas &&
-                                    j.MataPelajaran === item.MataPelajaran &&
+                                    normalizeKelasKey(j.Kelas) === normalizeKelasKey(item.Kelas) &&
+                                    isMapelAliasMatch(j.MataPelajaran, item.MataPelajaran) &&
                                     (j.KodeTP === item.KodeTP || String(j.TujuanPembelajaran || "").includes(item.DeskripsiTP))
                                 ).length;
-                                const canEdit = isAdmin || (isGuru && (!item.GuruPembuat || item.GuruPembuat === State.currentUser.nama));
+                                const canEdit = canUserEditCPTP(item);
+                                const isChecked = State.selectedCPTPIds.has(item._key);
                                 return `
-                                <tr class="hover:bg-slate-400/5 transition align-top">
+                                <tr class="${isChecked ? 'bg-indigo-500/5' : 'hover:bg-slate-400/5'} transition align-top">
                                     <td class="px-4 py-3 whitespace-nowrap">
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15" style="color: var(--accent-text);">${esc(item.Fase)}</span>
                                         <div class="font-bold mt-1">${esc(item.Kelas)} • ${esc(item.Semester)}</div>
@@ -3840,9 +3961,13 @@
                                     ${!isPengawas ? `
                                     <td class="px-4 py-3 text-center whitespace-nowrap">
                                         ${canEdit ? `
-                                        <div class="inline-flex gap-1.5">
+                                        <div class="inline-flex items-center gap-2">
                                             <button type="button" onclick="window.openCPTPModal(${item.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-indigo-500" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
-                                            <button type="button" onclick="window.deleteCPTP(${item.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-rose-500" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                            <input type="checkbox" ${isChecked ? "checked" : ""}
+                                                data-key="${esc(item._key)}"
+                                                onchange="window.toggleSelectCPTP(this.dataset.key, this.checked)"
+                                                title="Centang untuk hapus"
+                                                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer align-middle">
                                         </div>` : `<span class="text-[10px] opacity-50">-</span>`}
                                     </td>` : ""}
                                 </tr>`;
@@ -4454,6 +4579,72 @@
             return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
         }
 
+        function normalizeKelasKey(str) {
+            let s = normalizeMatchText(str);
+            const romanPairs = [
+                [/^vi(?=[a-z0-9]|$)/, "6"],
+                [/^iv(?=[a-z0-9]|$)/, "4"],
+                [/^v(?=[a-z0-9]|$)/, "5"],
+                [/^iii(?=[a-z0-9]|$)/, "3"],
+                [/^ii(?=[a-z0-9]|$)/, "2"],
+                [/^i(?=[a-z0-9]|$)/, "1"]
+            ];
+            for (const [rx, num] of romanPairs) {
+                if (rx.test(s)) {
+                    s = s.replace(rx, num);
+                    break;
+                }
+            }
+            return s;
+        }
+
+        function getMapelAliasGroup(str) {
+            const norm = normalizeMatchText(str).replace(/^guru/, "");
+            if (!norm) return "";
+            const aliasGroups = {
+                pjok: ["pjok", "penjas", "penjasorkes", "pendidikanjasmaniolahragadankesehatan", "pendidikanjasmani", "olahraga"],
+                pai: ["pai", "paibp", "pendidikanagamaislam", "pendidikanagamaislamdanbudipekerti"],
+                pak: ["pak", "pendidikanagamakristen", "pendidikanagamakristendanbudipekerti", "agamakristen"],
+                pancasila: ["pkn", "ppkn", "pendidikanpancasila", "pendidikanpancasiladankewarganegaraan"],
+                bindo: ["bindo", "bind", "bahasaindonesia"],
+                bing: ["bing", "bahasainggris", "english"],
+                mtk: ["mtk", "matematika"],
+                ipas: ["ipas", "ipa", "ips", "ilmupengetahuanalamdansosial", "ilmupengetahuanalam", "ilmupengetahuansosial"],
+                sbdp: ["sbdp", "senibudaya", "senibudayadanprakarya", "senirupa", "senimusik"],
+                mulok: ["mulok", "muatanlokal", "bahasakutai", "mulokbahasakutai"]
+            };
+            for (const [groupKey, list] of Object.entries(aliasGroups)) {
+                if (list.some(a => norm === a || norm.includes(a) || a.includes(norm))) {
+                    return groupKey;
+                }
+            }
+            return norm;
+        }
+
+        function isMapelAliasMatch(mapelA, mapelB) {
+            const normA = normalizeMatchText(mapelA);
+            const normB = normalizeMatchText(mapelB);
+            if (!normA || !normB) return true;
+            if (normA === normB || normA.includes(normB) || normB.includes(normA)) return true;
+
+            const grpA = getMapelAliasGroup(mapelA);
+            const grpB = getMapelAliasGroup(mapelB);
+            if (grpA && grpB && grpA === grpB) return true;
+
+            // Cek kecocokan inisial kata (misal: PJOK === Pendidikan Jasmani Olahraga [dan] Kesehatan)
+            const stopWords = new Set(["dan", "atau", "di", "ke", "dari", "yang", "untuk", "pada", "guru"]);
+            const getAcronym = (txt) => String(txt || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, " ")
+                .split(/\s+/)
+                .filter(w => w && !stopWords.has(w))
+                .map(w => w[0])
+                .join("");
+            const acrA = getAcronym(mapelA);
+            const acrB = getAcronym(mapelB);
+            return (acrA.length >= 2 && acrA === normB) || (acrB.length >= 2 && acrB === normA);
+        }
+
         function syncJurnalTPOptions(preselectKode = "") {
             const kelas = document.getElementById("j-kelas")?.value || "";
             const mapel = document.getElementById("j-mapel")?.value || "";
@@ -4462,18 +4653,16 @@
             const countEl = document.getElementById("j-tp-count");
             if (!sel) return;
 
-            const normKelas = normalizeMatchText(kelas);
-            const normMapel = normalizeMatchText(mapel);
+            const normKelas = normalizeKelasKey(kelas);
             const normSem = normalizeMatchText(semester);
 
-            // Pencocokan fleksibel (misal: "6A" cocok dengan "6A" atau "VI-A", serta mencocokkan semester)
+            // Pencocokan cerdas: mendukung singkatan mapel (PJOK <-> Pendidikan Jasmani Olahraga dan Kesehatan), kelas (2A <-> II-A), & semester
             const matches = DB.BankCPTP.filter(item => {
-                const itemKelas = normalizeMatchText(item.Kelas);
-                const itemMapel = normalizeMatchText(item.MataPelajaran);
+                const itemKelas = normalizeKelasKey(item.Kelas);
                 const itemSem = normalizeMatchText(item.Semester);
 
                 const kelasOk = !normKelas || itemKelas === normKelas;
-                const mapelOk = !normMapel || itemMapel === normMapel || itemMapel.includes(normMapel) || normMapel.includes(itemMapel);
+                const mapelOk = !mapel || isMapelAliasMatch(item.MataPelajaran, mapel);
                 const semOk = !normSem || !itemSem || itemSem === normSem;
                 return kelasOk && mapelOk && semOk;
             });
@@ -4926,13 +5115,17 @@
             const sem = document.getElementById("nilai-sem").value;
             const kelas = document.getElementById("nilai-kelas").value;
             const mapel = document.getElementById("nilai-mapel").value;
-            const list = DB.Siswa.filter(s => s.Kelas === kelas && s.Status === "Aktif");
+            const list = DB.Siswa.filter(s => normalizeKelasKey(s.Kelas) === normalizeKelasKey(kelas) && s.Status === "Aktif");
             if (!list.length) {
                 Swal.fire("Kosong", "Tidak ada siswa aktif di kelas ini.", "info");
                 return;
             }
 
-            const tpRefList = DB.BankCPTP.filter(x => x.Kelas === kelas && x.MataPelajaran === mapel && (!x.Semester || x.Semester === sem));
+            const tpRefList = DB.BankCPTP.filter(x =>
+                normalizeKelasKey(x.Kelas) === normalizeKelasKey(kelas) &&
+                isMapelAliasMatch(x.MataPelajaran, mapel) &&
+                (!x.Semester || normalizeMatchText(x.Semester) === normalizeMatchText(sem))
+            );
             const tpRefContainer = document.getElementById("nilai-tp-ref");
             if (tpRefContainer) {
                 tpRefContainer.innerHTML = tpRefList.length ? `
@@ -5010,7 +5203,11 @@
             const kelas = document.getElementById("nilai-kelas")?.value || "";
             const mapel = document.getElementById("nilai-mapel")?.value || "";
             const sem = document.getElementById("nilai-sem")?.value || "";
-            const tpBank = DB.BankCPTP.filter(x => x.Kelas === kelas && x.MataPelajaran === mapel && (!x.Semester || x.Semester === sem));
+            const tpBank = DB.BankCPTP.filter(x =>
+                normalizeKelasKey(x.Kelas) === normalizeKelasKey(kelas) &&
+                isMapelAliasMatch(x.MataPelajaran, mapel) &&
+                (!x.Semester || normalizeMatchText(x.Semester) === normalizeMatchText(sem))
+            );
             if (nums.length && tpBank.length) {
                 const tpFields = ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6"];
                 const scoredTPs = tpFields
@@ -5174,22 +5371,33 @@
 
                 <table style="width:100%;border-collapse:collapse;font-size:11px;" border="1" cellpadding="6">
                     <thead style="background:#1e293b;color:#fff;">
-                        <tr><th>Tanggal</th><th>Guru</th><th>Kelas</th><th>Mapel</th><th>Materi, CP & Tujuan Pembelajaran</th></tr>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Guru</th>
+                            <th>Kelas</th>
+                            <th>Mapel</th>
+                            <th>Materi Pokok</th>
+                            <th>CP & Tujuan Pembelajaran</th>
+                            <th>Kegiatan Pembelajaran</th>
+                            <th>Refleksi</th>
+                        </tr>
                     </thead>
                     <tbody>
                         ${list.length ? list.map(j => `
-                            <tr>
+                            <tr style="vertical-align:top;">
                                 <td style="text-align:center;white-space:nowrap;">${esc(j.Tanggal)}</td>
                                 <td>${esc(j.Guru)}</td>
                                 <td style="text-align:center;">${esc(j.Kelas)}</td>
                                 <td>${esc(j.MataPelajaran)}</td>
+                                <td><strong>${esc(j.Materi || "-")}</strong></td>
                                 <td>
-                                    <strong>${esc(j.Materi)}</strong>
-                                    ${j.CPTerkait ? `<br><small>CP: ${esc(j.CPTerkait)}</small>` : ""}
-                                    <br><small>Tujuan: ${esc(j.TujuanPembelajaran || "-")}</small>
+                                    ${j.CPTerkait ? `<div style="margin-bottom:4px;"><small><strong>CP:</strong> ${esc(j.CPTerkait)}</small></div>` : ""}
+                                    <div><small><strong>Tujuan:</strong> ${esc(j.TujuanPembelajaran || "-")}</small></div>
                                 </td>
+                                <td>${esc(j.Kegiatan || "-")}</td>
+                                <td>${esc(j.Refleksi || "-")}</td>
                             </tr>
-                        `).join("") : `<tr><td colspan="5" style="text-align:center;padding:18px;">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`}
+                        `).join("") : `<tr><td colspan="8" style="text-align:center;padding:18px;">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`}
                     </tbody>
                 </table>
 
@@ -5349,6 +5557,35 @@
             styleTag.textContent = `@page { size: A4 ${orientation}; margin: 12mm; }`;
 
             stage.innerHTML = src.innerHTML;
+
+            try {
+                if (window.self !== window.top) {
+                    const oldFrame = document.getElementById("sias-isolated-print-frame");
+                    if (oldFrame) oldFrame.remove();
+                    const iframe = document.createElement("iframe");
+                    iframe.id = "sias-isolated-print-frame";
+                    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+                    document.body.appendChild(iframe);
+                    const idoc = iframe.contentWindow.document;
+                    idoc.open();
+                    idoc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cetak Dokumen SIAS</title>
+                        <style>
+                            @page { size: A4 ${orientation}; margin: 12mm; }
+                            body { font-family: Arial, sans-serif; color: #000; background: #fff; margin: 0; padding: 0; }
+                            table { width: 100%; border-collapse: collapse; font-size: 11px; }
+                            th, td { border: 1px solid #334155; padding: 4px 6px; }
+                            table.no-border-table, table.no-border-table th, table.no-border-table td { border: none !important; }
+                        </style>
+                    </head><body>${src.innerHTML}</body></html>`);
+                    idoc.close();
+                    iframe.contentWindow.focus();
+                    setTimeout(() => {
+                        iframe.contentWindow.print();
+                    }, 150);
+                    return;
+                }
+            } catch (_) {}
+
             window.requestAnimationFrame(() => {
                 window.print();
             });
@@ -5469,6 +5706,7 @@
             openMapelModal, saveMapelForm, deleteMapel,
             openKelasModal, saveKelasForm, deleteKelas,
             setCPTPFilter, openCPTPModal, onCPTPKelasChange, saveCPTPForm, deleteCPTP,
+            toggleSelectCPTP, toggleSelectAllCPTP, clearSelectedCPTP, deleteSelectedCPTP,
             downloadTemplateExcel, openImportExcelModal, processImportExcel,
             openJurnalModal, saveJurnalForm, deleteJurnal, syncMapelOptions,
             onJurnalTanggalChange, onJurnalKelasOrMapelChange, syncJurnalTPOptions, onJurnalTPSelect,

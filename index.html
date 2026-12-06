@@ -811,10 +811,12 @@
             searchTerms: { siswa: "", guru: "", mapel: "", kelas: "", jurnal: "", cptp: "" },
             cptpFilterKelas: "",
             cptpFilterSemester: "",
+            selectedCPTPIds: new Set(),
+            jurnalTPList: [],
+            jurnalTPDropdownOpen: false,
             siswaPage: 1,
             siswaPerPage: 50,
             selectedSiswaIds: new Set(),
-            selectedCPTPIds: new Set(),
             activeAbsenSiswa: [],
             activeNilaiSiswa: [],
             rekapZoom: 100,
@@ -4512,12 +4514,23 @@
                             </label>
                             <span id="j-tp-count" class="text-[10px] font-bold opacity-75">Pilih kelas, mapel & semester</span>
                         </div>
-                        <select id="j-tp-select" onchange="window.onJurnalTPSelect(this.value)" class="glass-input w-full">
-                            <option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>
-                        </select>
+                        <div class="relative" id="j-tp-custom-wrapper">
+                            <button type="button" id="j-tp-trigger" onclick="window.toggleJurnalTPDropdown(event)"
+                                class="glass-input w-full text-left flex items-start justify-between gap-2.5 !py-2.5 !px-3.5 cursor-pointer hover:border-indigo-400 transition">
+                                <span id="j-tp-trigger-label" class="text-xs leading-relaxed break-words whitespace-normal flex-1">
+                                    -- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --
+                                </span>
+                                <i id="j-tp-chevron" class="fa-solid fa-chevron-down text-[11px] opacity-60 mt-1 shrink-0 transition-transform duration-200"></i>
+                            </button>
+                            <div id="j-tp-dropdown-panel"
+                                class="hidden mt-1.5 w-full max-h-64 overflow-y-auto rounded-2xl border shadow-xl p-1.5 space-y-1 z-30"
+                                style="background: var(--glass-strong); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border-color: var(--glass-border);">
+                            </div>
+                        </div>
+                        <input type="hidden" id="j-tp-select" value="">
                         <input type="hidden" id="j-kodetp" value="${esc(j.KodeTP || "")}">
                         <input type="hidden" id="j-cp-terkait" value="${esc(j.CPTerkait || "")}">
-                        <div id="j-cp-ref-box" class="${j.CPTerkait ? "" : "hidden"} text-[11px] leading-relaxed p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/50 border border-indigo-300/40">
+                        <div id="j-cp-ref-box" class="${j.CPTerkait ? "" : "hidden"} text-[11px] leading-relaxed p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/50 border border-indigo-300/40 break-words">
                             <strong style="color: var(--accent-text);">Capaian Pembelajaran (CP):</strong> <span id="j-cp-ref-text">${esc(j.CPTerkait || "")}</span>
                         </div>
                     </div>
@@ -4649,14 +4662,15 @@
             const kelas = document.getElementById("j-kelas")?.value || "";
             const mapel = document.getElementById("j-mapel")?.value || "";
             const semester = document.getElementById("j-semester")?.value || "";
-            const sel = document.getElementById("j-tp-select");
+            const hiddenSel = document.getElementById("j-tp-select");
+            const panel = document.getElementById("j-tp-dropdown-panel");
+            const triggerLabel = document.getElementById("j-tp-trigger-label");
             const countEl = document.getElementById("j-tp-count");
-            if (!sel) return;
+            if (!panel || !triggerLabel) return;
 
             const normKelas = normalizeKelasKey(kelas);
             const normSem = normalizeMatchText(semester);
 
-            // Pencocokan cerdas: mendukung singkatan mapel (PJOK <-> Pendidikan Jasmani Olahraga dan Kesehatan), kelas (2A <-> II-A), & semester
             const matches = DB.BankCPTP.filter(item => {
                 const itemKelas = normalizeKelasKey(item.Kelas);
                 const itemSem = normalizeMatchText(item.Semester);
@@ -4666,6 +4680,12 @@
                 const semOk = !normSem || !itemSem || itemSem === normSem;
                 return kelasOk && mapelOk && semOk;
             });
+
+            State.jurnalTPList = matches;
+            State.jurnalTPDropdownOpen = false;
+            panel.classList.add("hidden");
+            const chev = document.getElementById("j-tp-chevron");
+            if (chev) chev.style.transform = "rotate(0deg)";
 
             if (countEl) {
                 if (!kelas || !mapel) {
@@ -4677,30 +4697,99 @@
                 }
             }
 
-            sel.innerHTML = `<option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>` +
-                matches.map(item => {
-                    const selected = preselectKode && normalizeMatchText(item.KodeTP) === normalizeMatchText(preselectKode) ? "selected" : "";
-                    return `<option value="${esc(item.ID)}" ${selected}>${esc(item.KodeTP)} (Sem. ${esc(item.Semester || semester)}) — ${esc(item.DeskripsiTP)}</option>`;
-                }).join("");
+            let selectedItem = null;
+            if (preselectKode) {
+                selectedItem = matches.find(item => normalizeMatchText(item.KodeTP) === normalizeMatchText(preselectKode)) || null;
+            }
+
+            if (hiddenSel) hiddenSel.value = selectedItem ? selectedItem.ID : "";
+            triggerLabel.innerHTML = selectedItem
+                ? `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/15 mr-1" style="color:var(--accent-text);">${esc(selectedItem.KodeTP)}</span><span class="font-semibold">${esc(selectedItem.DeskripsiTP)}</span>`
+                : `<span class="opacity-70">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</span>`;
+
+            renderJurnalTPDropdownList(semester);
+        }
+
+        function renderJurnalTPDropdownList(semesterLabel = "") {
+            const panel = document.getElementById("j-tp-dropdown-panel");
+            const selectedId = document.getElementById("j-tp-select")?.value || "";
+            const semester = semesterLabel || document.getElementById("j-semester")?.value || "";
+            if (!panel) return;
+
+            const manualBtn = `
+                <button type="button" onclick="window.onJurnalTPSelect('')"
+                    class="w-full text-left px-3 py-2 rounded-xl text-xs transition flex items-center gap-2 ${!selectedId ? 'bg-indigo-500/15 font-bold' : 'hover:bg-slate-400/10 opacity-80'}">
+                    <i class="fa-solid fa-pen text-[10px] opacity-60 shrink-0"></i>
+                    <span class="break-words whitespace-normal">-- Isi Tujuan Pembelajaran secara manual --</span>
+                </button>`;
+
+            const itemBtns = (State.jurnalTPList || []).map(item => {
+                const isSelected = selectedId === item.ID;
+                return `
+                <button type="button" onclick="window.onJurnalTPSelect('${esc(item.ID)}')"
+                    class="w-full text-left p-2.5 rounded-xl text-xs transition border ${isSelected ? 'bg-indigo-500/15 border-indigo-400/50' : 'border-transparent hover:bg-slate-400/10'}">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/15" style="color: var(--accent-text);">${esc(item.KodeTP)}</span>
+                            <span class="text-[10px] font-semibold opacity-65">Sem. ${esc(item.Semester || semester)}${item.Elemen ? ` • ${esc(item.Elemen)}` : ""}</span>
+                        </div>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-xs shrink-0" style="color: var(--accent-text);"></i>' : ''}
+                    </div>
+                    <div class="font-semibold leading-relaxed break-words whitespace-normal">${esc(item.DeskripsiTP)}</div>
+                    ${item.CP ? `<div class="text-[10px] opacity-65 mt-1 leading-snug break-words whitespace-normal line-clamp-2">CP: ${esc(item.CP)}</div>` : ""}
+                </button>`;
+            }).join("");
+
+            panel.innerHTML = manualBtn + (itemBtns || `<div class="px-3 py-3 text-center text-[11px] opacity-65">Tidak ada TP tersimpan untuk pilihan kelas, mapel, dan semester ini.</div>`);
+        }
+
+        function toggleJurnalTPDropdown(e) {
+            if (e) e.stopPropagation();
+            const panel = document.getElementById("j-tp-dropdown-panel");
+            const chev = document.getElementById("j-tp-chevron");
+            if (!panel) return;
+            State.jurnalTPDropdownOpen = !State.jurnalTPDropdownOpen;
+            if (State.jurnalTPDropdownOpen) {
+                renderJurnalTPDropdownList();
+                panel.classList.remove("hidden");
+                if (chev) chev.style.transform = "rotate(180deg)";
+            } else {
+                panel.classList.add("hidden");
+                if (chev) chev.style.transform = "rotate(0deg)";
+            }
         }
 
         function onJurnalTPSelect(cptpId) {
+            const hiddenSel = document.getElementById("j-tp-select");
+            const triggerLabel = document.getElementById("j-tp-trigger-label");
+            const panel = document.getElementById("j-tp-dropdown-panel");
+            const chev = document.getElementById("j-tp-chevron");
             const kodeInput = document.getElementById("j-kodetp");
             const cpInput = document.getElementById("j-cp-terkait");
             const cpBox = document.getElementById("j-cp-ref-box");
             const cpText = document.getElementById("j-cp-ref-text");
             const tujuanArea = document.getElementById("j-tujuan");
 
+            if (hiddenSel) hiddenSel.value = cptpId || "";
+            State.jurnalTPDropdownOpen = false;
+            if (panel) panel.classList.add("hidden");
+            if (chev) chev.style.transform = "rotate(0deg)";
+
             if (!cptpId) {
+                if (triggerLabel) triggerLabel.innerHTML = `<span class="opacity-70">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</span>`;
                 if (kodeInput) kodeInput.value = "";
                 if (cpInput) cpInput.value = "";
                 if (cpBox) cpBox.classList.add("hidden");
+                renderJurnalTPDropdownList();
                 return;
             }
 
             const item = DB.BankCPTP.find(x => x.ID === cptpId);
             if (!item) return;
 
+            if (triggerLabel) {
+                triggerLabel.innerHTML = `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/15 mr-1" style="color:var(--accent-text);">${esc(item.KodeTP)}</span><span class="font-semibold">${esc(item.DeskripsiTP)}</span>`;
+            }
             if (kodeInput) kodeInput.value = item.KodeTP || "";
             if (cpInput) cpInput.value = item.CP || "";
             if (cpText) cpText.textContent = item.CP || "-";
@@ -4708,6 +4797,7 @@
             if (tujuanArea) {
                 tujuanArea.value = `${item.KodeTP}: ${item.DeskripsiTP}`;
             }
+            renderJurnalTPDropdownList();
         }
 
         function syncMapelOptions(kelasId, mapelId, preselect = "") {
@@ -5709,7 +5799,7 @@
             toggleSelectCPTP, toggleSelectAllCPTP, clearSelectedCPTP, deleteSelectedCPTP,
             downloadTemplateExcel, openImportExcelModal, processImportExcel,
             openJurnalModal, saveJurnalForm, deleteJurnal, syncMapelOptions,
-            onJurnalTanggalChange, onJurnalKelasOrMapelChange, syncJurnalTPOptions, onJurnalTPSelect,
+            onJurnalTanggalChange, onJurnalKelasOrMapelChange, syncJurnalTPOptions, toggleJurnalTPDropdown, onJurnalTPSelect,
             loadSiswaAbsen, updateAbsenRow, saveBatchAbsensi, showRekapBulananModal,
             loadSiswaNilai, calcNilaiRow, saveBatchNilai, exportNilaiExcel,
             previewCetakJurnal, previewLogoUrl, handleLogoFileUpload, savePengaturanForm,

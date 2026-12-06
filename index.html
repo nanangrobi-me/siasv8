@@ -4316,7 +4316,7 @@
                         <tbody class="divide-y divide-slate-300/25">
                             ${rows.length ? rows.map(j => `
                                 <tr class="hover:bg-slate-400/5 transition">
-                                    <td class="px-4 py-3 font-bold whitespace-nowrap">${esc(j.Tanggal)}</td>
+                                    <td class="px-4 py-3 font-bold whitespace-nowrap">${esc(j.Tanggal)}${j.Semester ? `<div class="text-[10px] font-normal opacity-65">Sem. ${esc(j.Semester)}</div>` : ""}</td>
                                     <td class="px-4 py-3">${esc(j.Guru)}</td>
                                     <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${esc(j.Kelas)}</span></td>
                                     <td class="px-4 py-3 font-semibold">${esc(j.MataPelajaran)}</td>
@@ -4344,11 +4344,15 @@
             if (isPengawasRole()) return;
             const isGuru = State.currentUser.role === "Guru";
             const allowed = getAllowedClasses();
+            const defaultTgl = new Date().toISOString().split("T")[0];
+            const defaultSem = inferSemesterFromDate(defaultTgl);
             const j = idx !== null ? DB.JurnalMengajar[idx] : {
-                Tanggal: new Date().toISOString().split("T")[0],
+                Tanggal: defaultTgl,
+                Semester: defaultSem,
                 Guru: isGuru ? State.currentUser.nama : (DB.Guru[0]?.Nama || ""),
                 Kelas: "", MataPelajaran: "", Jam: "1-2", KodeTP: "", CPTerkait: "", Materi: "", TujuanPembelajaran: "", Kegiatan: "", Refleksi: "", Catatan: ""
             };
+            const activeSem = j.Semester || inferSemesterFromDate(j.Tanggal);
             const optGuru = isGuru
                 ? `<option value="${esc(State.currentUser.nama)}">${esc(State.currentUser.nama)}</option>`
                 : DB.Guru.map(g => `<option value="${esc(g.Nama)}" ${g.Nama === j.Guru ? "selected" : ""}>${esc(g.Nama)}</option>`).join("");
@@ -4357,25 +4361,31 @@
 
             openModal(idx !== null ? "Edit Jurnal Mengajar" : "Tambah Jurnal Mengajar", `
                 <form onsubmit="window.saveJurnalForm(event, ${idx})" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div><label class="font-bold block mb-1">Tanggal</label><input id="j-tgl" type="date" required value="${esc(j.Tanggal)}" class="glass-input w-full"></div>
+                    <div><label class="font-bold block mb-1">Tanggal</label><input id="j-tgl" type="date" required value="${esc(j.Tanggal)}" onchange="window.onJurnalTanggalChange(this.value)" class="glass-input w-full"></div>
+                    <div><label class="font-bold block mb-1">Semester</label>
+                        <select id="j-semester" required onchange="window.syncJurnalTPOptions()" class="glass-input w-full">
+                            <option value="Ganjil" ${activeSem === "Ganjil" ? "selected" : ""}>Ganjil</option>
+                            <option value="Genap" ${activeSem === "Genap" ? "selected" : ""}>Genap</option>
+                        </select>
+                    </div>
                     <div><label class="font-bold block mb-1">Guru</label><select id="j-guru" required class="glass-input w-full">${optGuru}</select></div>
                     <div><label class="font-bold block mb-1">Kelas</label>
                         <select id="j-kelas" required onchange="window.onJurnalKelasOrMapelChange()" class="glass-input w-full">
                             <option value="">-- Pilih Kelas --</option>${optKelas}
                         </select>
                     </div>
-                    <div><label class="font-bold block mb-1">Mata Pelajaran</label>
+                    <div class="sm:col-span-2"><label class="font-bold block mb-1">Mata Pelajaran</label>
                         <select id="j-mapel" required onchange="window.syncJurnalTPOptions()" class="glass-input w-full">
                             <option value="">-- Pilih Kelas Dahulu --</option>
                         </select>
                     </div>
 
                     <div class="sm:col-span-2 p-3 rounded-2xl space-y-2" style="background: var(--accent-soft);">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
                             <label class="font-extrabold flex items-center gap-1.5" style="color: var(--accent-text);">
                                 <i class="fa-solid fa-bullseye"></i> Pilih TP dari Bank CP & TP
                             </label>
-                            <span id="j-tp-count" class="text-[10px] font-bold opacity-75">Pilih kelas & mapel</span>
+                            <span id="j-tp-count" class="text-[10px] font-bold opacity-75">Pilih kelas, mapel & semester</span>
                         </div>
                         <select id="j-tp-select" onchange="window.onJurnalTPSelect(this.value)" class="glass-input w-full">
                             <option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>
@@ -4399,37 +4409,89 @@
                     </div>
                 </form>
             `);
+
             if (j.Kelas) {
                 syncMapelOptions("j-kelas", "j-mapel", j.MataPelajaran);
-                syncJurnalTPOptions(j.KodeTP);
+            } else {
+                const kelasSel = document.getElementById("j-kelas");
+                if (kelasSel && kelasSel.options.length > 1) {
+                    kelasSel.selectedIndex = 1;
+                    syncMapelOptions("j-kelas", "j-mapel");
+                }
             }
+
+            const mapelSel = document.getElementById("j-mapel");
+            if (mapelSel && !mapelSel.value && mapelSel.options.length > 1) {
+                mapelSel.selectedIndex = 1;
+            }
+            syncJurnalTPOptions(j.KodeTP);
+        }
+
+        function inferSemesterFromDate(dateStr) {
+            const parts = String(dateStr || "").split("-");
+            const month = parts.length >= 2 ? parseInt(parts[1], 10) : (new Date().getMonth() + 1);
+            return month >= 7 ? "Ganjil" : "Genap";
+        }
+
+        function onJurnalTanggalChange(dateVal) {
+            const semSel = document.getElementById("j-semester");
+            if (semSel && dateVal) {
+                semSel.value = inferSemesterFromDate(dateVal);
+            }
+            syncJurnalTPOptions();
         }
 
         function onJurnalKelasOrMapelChange() {
             syncMapelOptions("j-kelas", "j-mapel");
+            const mapelSel = document.getElementById("j-mapel");
+            if (mapelSel && !mapelSel.value && mapelSel.options.length > 1) {
+                mapelSel.selectedIndex = 1;
+            }
             syncJurnalTPOptions();
+        }
+
+        function normalizeMatchText(str) {
+            return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
         }
 
         function syncJurnalTPOptions(preselectKode = "") {
             const kelas = document.getElementById("j-kelas")?.value || "";
             const mapel = document.getElementById("j-mapel")?.value || "";
+            const semester = document.getElementById("j-semester")?.value || "";
             const sel = document.getElementById("j-tp-select");
             const countEl = document.getElementById("j-tp-count");
             if (!sel) return;
 
-            const matches = DB.BankCPTP.filter(item =>
-                (!kelas || item.Kelas === kelas) &&
-                (!mapel || item.MataPelajaran === mapel)
-            );
+            const normKelas = normalizeMatchText(kelas);
+            const normMapel = normalizeMatchText(mapel);
+            const normSem = normalizeMatchText(semester);
+
+            // Pencocokan fleksibel (misal: "6A" cocok dengan "6A" atau "VI-A", serta mencocokkan semester)
+            const matches = DB.BankCPTP.filter(item => {
+                const itemKelas = normalizeMatchText(item.Kelas);
+                const itemMapel = normalizeMatchText(item.MataPelajaran);
+                const itemSem = normalizeMatchText(item.Semester);
+
+                const kelasOk = !normKelas || itemKelas === normKelas;
+                const mapelOk = !normMapel || itemMapel === normMapel || itemMapel.includes(normMapel) || normMapel.includes(itemMapel);
+                const semOk = !normSem || !itemSem || itemSem === normSem;
+                return kelasOk && mapelOk && semOk;
+            });
 
             if (countEl) {
-                countEl.textContent = matches.length ? `${matches.length} TP tersedia` : "Belum ada TP di Bank CP & TP";
+                if (!kelas || !mapel) {
+                    countEl.textContent = "Pilih kelas & mapel";
+                } else {
+                    countEl.textContent = matches.length
+                        ? `${matches.length} TP tersedia (Sem. ${semester})`
+                        : `Belum ada TP untuk ${kelas} • Sem. ${semester}`;
+                }
             }
 
             sel.innerHTML = `<option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>` +
                 matches.map(item => {
-                    const selected = preselectKode && item.KodeTP === preselectKode ? "selected" : "";
-                    return `<option value="${esc(item.ID)}" ${selected}>${esc(item.KodeTP)} (${esc(item.Semester)}) — ${esc(item.DeskripsiTP)}</option>`;
+                    const selected = preselectKode && normalizeMatchText(item.KodeTP) === normalizeMatchText(preselectKode) ? "selected" : "";
+                    return `<option value="${esc(item.ID)}" ${selected}>${esc(item.KodeTP)} (Sem. ${esc(item.Semester || semester)}) — ${esc(item.DeskripsiTP)}</option>`;
                 }).join("");
         }
 
@@ -4482,9 +4544,11 @@
         async function saveJurnalForm(e, idx) {
             e.preventDefault();
             if (isPengawasRole()) return;
+            const tglVal = document.getElementById("j-tgl").value;
             const obj = {
                 ID: idx !== null ? DB.JurnalMengajar[idx].ID : "J_" + Date.now(),
-                Tanggal: document.getElementById("j-tgl").value,
+                Tanggal: tglVal,
+                Semester: document.getElementById("j-semester")?.value || inferSemesterFromDate(tglVal),
                 Guru: document.getElementById("j-guru").value,
                 Kelas: document.getElementById("j-kelas").value,
                 MataPelajaran: document.getElementById("j-mapel").value,
@@ -5407,7 +5471,7 @@
             setCPTPFilter, openCPTPModal, onCPTPKelasChange, saveCPTPForm, deleteCPTP,
             downloadTemplateExcel, openImportExcelModal, processImportExcel,
             openJurnalModal, saveJurnalForm, deleteJurnal, syncMapelOptions,
-            onJurnalKelasOrMapelChange, syncJurnalTPOptions, onJurnalTPSelect,
+            onJurnalTanggalChange, onJurnalKelasOrMapelChange, syncJurnalTPOptions, onJurnalTPSelect,
             loadSiswaAbsen, updateAbsenRow, saveBatchAbsensi, showRekapBulananModal,
             loadSiswaNilai, calcNilaiRow, saveBatchNilai, exportNilaiExcel,
             previewCetakJurnal, previewLogoUrl, handleLogoFileUpload, savePengaturanForm,

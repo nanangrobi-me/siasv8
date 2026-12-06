@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SIAS 011">
 
-    <!-- PWA Manifest & Icons (Diperbarui Dinamis agar Bisa Diinstal ke Layar Utama HP & Desktop Laptop/PC) -->
+    <!-- PWA Manifest & Icons -->
     <link id="pwa-manifest" rel="manifest" href='data:application/manifest+json,{"name":"SIAS SDN 011 Sangatta Selatan","short_name":"SIAS 011","description":"Sistem Informasi Administrasi Sekolah Terpadu SDN 011 Sangatta Selatan","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#EEF2F9","theme_color":"#6366F1"}'>
     <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     <link id="pwa-favicon" rel="icon" type="image/png" href="">
@@ -166,9 +166,7 @@
             --login-hero: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(79, 70, 229, 0.82));
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         html, body {
             margin: 0;
@@ -182,7 +180,6 @@
             transition: background 0.3s ease, color 0.25s ease;
         }
 
-        /* Full-Page Wrapper (Menutupi elemen bawaan Blogger jika disematkan) */
         #sias-app-shell {
             position: fixed;
             inset: 0;
@@ -196,11 +193,8 @@
             padding-right: env(safe-area-inset-right, 0px);
         }
 
-        /* Adaptasi Responsif Universal (HP, Tablet, Laptop, Komputer) */
         @media (max-width: 991px) {
-            .desktop-sidebar {
-                display: none !important;
-            }
+            .desktop-sidebar { display: none !important; }
             .mobile-bottom-nav {
                 display: flex !important;
                 bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
@@ -211,32 +205,17 @@
         }
 
         @media (min-width: 768px) and (max-width: 1024px) {
-            .desktop-sidebar {
-                width: 14rem !important;
-            }
+            .desktop-sidebar { width: 14rem !important; }
         }
 
         @media (max-width: 640px) {
-            .glass-panel {
-                border-radius: 18px;
-            }
-            .glass-strong {
-                border-radius: 16px;
-            }
-            .glass-input,
-            input,
-            select,
-            textarea {
-                font-size: 16px !important;
-            }
+            .glass-panel { border-radius: 18px; }
+            .glass-strong { border-radius: 16px; }
+            .glass-input, input, select, textarea { font-size: 16px !important; }
         }
 
-        /* Pastikan dialog konfirmasi SweetAlert2 selalu tampil di atas seluruh lapisan UI */
-        .swal2-container {
-            z-index: 100010 !important;
-        }
+        .swal2-container { z-index: 100010 !important; }
 
-        /* Glassmorphism Core Classes */
         .glass-panel {
             background: var(--glass-bg);
             backdrop-filter: blur(22px);
@@ -288,10 +267,7 @@
             box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.35);
         }
 
-        .btn-pulse:hover {
-            transform: translateY(-1px);
-            opacity: 0.96;
-        }
+        .btn-pulse:hover { transform: translateY(-1px); opacity: 0.96; }
 
         .btn-glass {
             background: var(--glass-strong);
@@ -309,11 +285,8 @@
             transition: background 0.15s, transform 0.15s;
         }
 
-        .btn-glass:hover {
-            transform: translateY(-1px);
-        }
+        .btn-glass:hover { transform: translateY(-1px); }
 
-        /* Sidebar Menu Item ala Pulse */
         .pulse-nav-item {
             display: flex;
             align-items: center;
@@ -328,11 +301,7 @@
             border: 1px solid transparent;
         }
 
-        .pulse-nav-item:hover {
-            background: var(--accent-soft);
-            color: var(--text-primary);
-        }
-
+        .pulse-nav-item:hover { background: var(--accent-soft); color: var(--text-primary); }
         .pulse-nav-item.active {
             background: var(--active-pill-bg);
             color: var(--active-pill-text);
@@ -371,17 +340,9 @@
             50% { transform: scale(1.055); }
         }
 
-        .tectonic-left {
-            animation: tectonicSlideLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .tectonic-right {
-            animation: tectonicSlideRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .tectonic-up {
-            animation: tectonicSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
+        .tectonic-left { animation: tectonicSlideLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .tectonic-right { animation: tectonicSlideRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .tectonic-up { animation: tectonicSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
         .tectonic-hero-card {
             position: relative;
@@ -419,17 +380,10 @@
             box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.45);
         }
 
-        .tectonic-avatar-frame:hover img {
-            animation-play-state: paused;
-            transform: scale(1.12);
-        }
+        .tectonic-avatar-frame:hover img { animation-play-state: paused; transform: scale(1.12); }
+        .tectonic-avatar-frame:active { transform: scale(0.95); }
 
-        .tectonic-avatar-frame:active {
-            transform: scale(0.95);
-        }
-
-        .tectonic-kpi-card,
-        .tectonic-bento-card {
+        .tectonic-kpi-card, .tectonic-bento-card {
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
         }
 
@@ -438,58 +392,20 @@
             box-shadow: 0 18px 34px -10px rgba(79, 70, 229, 0.22);
         }
 
-        .tectonic-kpi-card:active {
-            transform: scale(0.97);
-        }
+        .tectonic-kpi-card:active { transform: scale(0.97); }
+        .tectonic-bento-card:hover { transform: scale(1.01); }
 
-        .tectonic-bento-card:hover {
-            transform: scale(1.01);
-        }
+        .desktop-sidebar { display: flex; }
+        .mobile-bottom-nav { display: none; }
 
-        /* Responsive Sidebar vs Mobile Bottom Nav */
-        .desktop-sidebar {
-            display: flex;
-        }
-        .mobile-bottom-nav {
-            display: none;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
 
-        @media (max-width: 991px) {
-            .desktop-sidebar {
-                display: none !important;
-            }
-            .mobile-bottom-nav {
-                display: flex !important;
-            }
-            .main-workspace-pad {
-                padding-bottom: 5.5rem !important;
-            }
-        }
-
-        /* Scrollbar halus */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.45);
-            border-radius: 999px;
-        }
-
-        /* Hilangkan panah input number */
         input[type="number"]::-webkit-outer-spin-button,
-        input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
 
-        /* Print Handling (Cetak Bersih Khusus #print-stage) */
-        #print-stage {
-            display: none;
-        }
+        #print-stage { display: none; }
 
         @media print {
             html, body {
@@ -501,9 +417,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            body > *:not(#print-stage) {
-                display: none !important;
-            }
+            body > *:not(#print-stage) { display: none !important; }
             #print-stage {
                 display: block !important;
                 position: static !important;
@@ -514,28 +428,17 @@
                 margin: 0 !important;
                 zoom: 1 !important;
             }
-            #print-stage table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                font-size: 11px !important;
-            }
-            #print-stage th, #print-stage td {
-                border: 1px solid #334155 !important;
-                padding: 4px 6px !important;
-            }
+            #print-stage table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
+            #print-stage th, #print-stage td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
             #print-stage table.no-border-table,
             #print-stage table.no-border-table th,
-            #print-stage table.no-border-table td {
-                border: none !important;
-            }
-            .no-print {
-                display: none !important;
-            }
+            #print-stage table.no-border-table td { border: none !important; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body>
-    <!-- Area Cetak Khusus (Tersembunyi di Layar, Tampil Bersih Saat Print) -->
+    <!-- Area Cetak Khusus -->
     <div id="print-stage"></div>
 
     <!-- Global Loader -->
@@ -577,19 +480,19 @@
         <div id="app-root"></div>
     </div>
 
-    <script type="module">
+    <script>
         // =========================================================
         // KONFIGURASI APLIKASI (SAKLAR DEPLOYMENT & FIREBASE)
         // =========================================================
-        const IS_PREVIEW = false; // Ubah menjadi true untuk uji coba lokal tanpa Firebase
+        const IS_PREVIEW = false;
 
-        // URL Logo Sekolah Default (bisa diisi link ImgBB atau "./logo.png" jika di GitHub)
+        // URL Logo Sekolah Default
         const SCHOOL_LOGO_URL = "";
 
         // Background Burung Enggang Kalimantan
         const HORNBILL_BG_URL = "https://i.ibb.co.com/xSNtLrq9/Polished-3-D-Hornbill-on-a-Mossy-Branch.png";
 
-        // PASTE FIREBASE CONFIG ANDA DI SINI
+        // FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyDzmcfs3GBpH7EdqGoxGpn6R8CMgT-ckAk",
             authDomain: "siasv8.firebaseapp.com",
@@ -600,12 +503,41 @@
         };
 
         // =========================================================
-        // IMPORT FIREBASE SDK v11 (AUTH, FIRESTORE & STORAGE)
+        // LOADER FIREBASE SDK DINAMIS (ANTI BLOKIR SANDBOX)
         // =========================================================
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+        let fbApp = null, fbAuth = null, fbDb = null, fbStorage = null;
+        let fbMod = null;
+        let fbInitPromise = null;
+
+        async function initFirebaseModules() {
+            if (IS_PREVIEW) return false;
+            if (fbDb && fbMod) return true;
+            if (fbInitPromise) return fbInitPromise;
+
+            fbInitPromise = (async () => {
+                try {
+                    const [appM, authM, fsM, stM] = await Promise.all([
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js")
+                    ]);
+                    fbMod = { ...appM, ...authM, ...fsM, ...stM };
+                    fbApp = appM.initializeApp(firebaseConfig);
+                    fbAuth = authM.getAuth(fbApp);
+                    fbDb = fsM.getFirestore(fbApp);
+                    fbStorage = stM.getStorage(fbApp);
+                    return true;
+                } catch (err) {
+                    console.warn("Firebase SDK berjalan dalam mode offline/lokal:", err?.message || err);
+                    return false;
+                } finally {
+                    fbInitPromise = null;
+                }
+            })();
+
+            return fbInitPromise;
+        }
 
         // =========================================================
         // PWA SERVICE WORKER & INSTALLABLE APP (HP & DESKTOP)
@@ -688,14 +620,14 @@
 
         if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
             try {
-                const swCode = `
-                    self.addEventListener('install', () => self.skipWaiting());
-                    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-                    self.addEventListener('fetch', (e) => {
-                        if (e.request.method !== 'GET') return;
-                        e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
-                    });
-                `;
+                const swCode = [
+                    "self.addEventListener('install', () => self.skipWaiting());",
+                    "self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));",
+                    "self.addEventListener('fetch', (e) => {",
+                    "  if (e.request.method !== 'GET') return;",
+                    "  e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));",
+                    "});"
+                ].join("\n");
                 const swBlob = new Blob([swCode], { type: "application/javascript" });
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             } catch (_) {}
@@ -766,21 +698,6 @@
         }
 
         // =========================================================
-        // INISIALISASI FIREBASE (AUTH, FIRESTORE & STORAGE)
-        // =========================================================
-        let fbApp = null, fbAuth = null, fbDb = null, fbStorage = null;
-        if (!IS_PREVIEW) {
-            try {
-                fbApp = initializeApp(firebaseConfig);
-                fbAuth = getAuth(fbApp);
-                fbDb = getFirestore(fbApp);
-                fbStorage = getStorage(fbApp);
-            } catch (err) {
-                console.error("Inisialisasi Firebase gagal:", err);
-            }
-        }
-
-        // =========================================================
         // DATA DEFAULT & PREVIEW STATE
         // =========================================================
         const DEFAULT_PENGATURAN = {
@@ -815,8 +732,34 @@
                 { NIS: "S001", NISN: "0123456781", Nama: "Ahmad Fauzi", JenisKelamin: "Laki-laki", TempatLahir: "Sangatta", TanggalLahir: "2018-04-12", Alamat: "Jl. Merdeka No. 12", NamaOrangTua: "Supardi", NoHP: "081234567890", Kelas: "I-A", Status: "Aktif" },
                 { NIS: "S002", NISN: "0123456782", Nama: "Nadia Putri Lestari", JenisKelamin: "Perempuan", TempatLahir: "Sangatta", TanggalLahir: "2015-08-21", Alamat: "Jl. Pendidikan No. 5", NamaOrangTua: "Hendra Wijaya", NoHP: "082198765432", Kelas: "IV-A", Status: "Aktif" }
             ],
+            BankCPTP: [
+                {
+                    ID: "CPTP_101",
+                    Fase: "Fase A",
+                    Kelas: "I-A",
+                    Semester: "Ganjil",
+                    MataPelajaran: "Matematika",
+                    Elemen: "Bilangan",
+                    CP: "Peserta didik menunjukkan pemahaman dan memiliki intuisi bilangan pada bilangan cacah sampai 100, serta dapat melakukan operasi penjumlahan dan pengurangan.",
+                    KodeTP: "TP 1",
+                    DeskripsiTP: "Siswa mampu membilang dan menjumlahkan bilangan cacah 1 sampai 20 dengan tepat.",
+                    GuruPembuat: "Budi Santoso, S.Pd"
+                },
+                {
+                    ID: "CPTP_102",
+                    Fase: "Fase B",
+                    Kelas: "IV-A",
+                    Semester: "Ganjil",
+                    MataPelajaran: "PAI",
+                    Elemen: "Al-Qur'an dan Hadis",
+                    CP: "Peserta didik mampu membaca surah-surah pendek atau ayat Al-Qur'an dan menjelaskan pesan pokoknya dengan baik.",
+                    KodeTP: "TP 1",
+                    DeskripsiTP: "Siswa mampu membaca Q.S. Al-Hujurat ayat 13 dengan tartil dan memahami pesan keragaman.",
+                    GuruPembuat: "Siti Aminah, S.Pd.I"
+                }
+            ],
             JurnalMengajar: [
-                { ID: "J_101", Tanggal: new Date().toISOString().split("T")[0], Guru: "Budi Santoso, S.Pd", Kelas: "I-A", MataPelajaran: "Matematika", Jam: "1-2", Materi: "Penjumlahan Bilangan 1-20", TujuanPembelajaran: "Siswa mampu menjumlahkan bilangan cacah", Kegiatan: "Latihan berhitung dengan alat peraga", Refleksi: "Siswa antusias mengikuti pembelajaran", Catatan: "Berjalan lancar" }
+                { ID: "J_101", Tanggal: new Date().toISOString().split("T")[0], Guru: "Budi Santoso, S.Pd", Kelas: "I-A", MataPelajaran: "Matematika", Jam: "1-2", KodeTP: "TP 1", CPTerkait: "Peserta didik menunjukkan pemahaman dan memiliki intuisi bilangan pada bilangan cacah sampai 100.", Materi: "Penjumlahan Bilangan 1-20", TujuanPembelajaran: "TP 1: Siswa mampu membilang dan menjumlahkan bilangan cacah 1 sampai 20 dengan tepat.", Kegiatan: "Latihan berhitung dengan alat peraga", Refleksi: "Siswa antusias mengikuti pembelajaran", Catatan: "Berjalan lancar" }
             ],
             Absensi: [
                 { ID: `A_${new Date().toISOString().split("T")[0]}_I-A_Guru_Kelas_S001`, Tanggal: new Date().toISOString().split("T")[0], Kelas: "I-A", MataPelajaran: "Guru Kelas", NIS: "S001", Nama: "Ahmad Fauzi", Status: "Hadir", Keterangan: "" }
@@ -837,6 +780,7 @@
             Guru: [],
             MataPelajaran: [],
             Siswa: [],
+            BankCPTP: [],
             JurnalMengajar: [],
             Absensi: [],
             Nilai: [],
@@ -859,12 +803,14 @@
             currentUser: null,
             originalUser: null,
             isImpersonating: false,
-            loginTab: "admin", // "admin" | "guru" | "pengawas"
+            loginTab: "admin",
             currentView: "dashboard",
             theme: "pulse",
             themeMenuOpen: false,
             zoom: 100,
-            searchTerms: { siswa: "", guru: "", mapel: "", kelas: "", jurnal: "" },
+            searchTerms: { siswa: "", guru: "", mapel: "", kelas: "", jurnal: "", cptp: "" },
+            cptpFilterKelas: "",
+            cptpFilterSemester: "",
             siswaPage: 1,
             siswaPerPage: 50,
             selectedSiswaIds: new Set(),
@@ -895,6 +841,14 @@
                 id = "DOC_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
             }
             return id;
+        }
+
+        function inferFaseFromKelas(kodeKelas) {
+            const k = String(kodeKelas || "").toUpperCase().trim();
+            if (/^(I|1|II|2)\b|^I-|^II-|^1[A-Z]|^2[A-Z]/.test(k)) return "Fase A";
+            if (/^(III|3|IV|4)\b|^III-|^IV-|^3[A-Z]|^4[A-Z]/.test(k)) return "Fase B";
+            if (/^(V|5|VI|6)\b|^V-|^VI-|^5[A-Z]|^6[A-Z]/.test(k)) return "Fase C";
+            return "Fase A";
         }
 
         function generateNextNIS(usedSet = null) {
@@ -1073,8 +1027,12 @@
         let firestoreLoadPromise = null;
 
         async function loadAllFirestoreData(silent = false) {
-            if (IS_PREVIEW || !fbDb) return;
+            if (IS_PREVIEW) return;
+            const sdkReady = await initFirebaseModules();
+            if (!sdkReady || !fbDb || !fbMod) return;
             if (firestoreLoadPromise) return firestoreLoadPromise;
+
+            const { collection, doc, getDoc, getDocs } = fbMod;
 
             firestoreLoadPromise = (async () => {
                 if (!silent) showLoader("Memuat data dari Firebase Firestore...");
@@ -1094,6 +1052,7 @@
                         { col: "guru", key: "Guru" },
                         { col: "mata_pelajaran", key: "MataPelajaran" },
                         { col: "siswa", key: "Siswa" },
+                        { col: "bank_cp_tp", key: "BankCPTP" },
                         { col: "jurnal_mengajar", key: "JurnalMengajar" },
                         { col: "absensi", key: "Absensi" },
                         { col: "nilai", key: "Nilai" },
@@ -1112,15 +1071,17 @@
                         }
                     }));
 
-                    // Pisahkan catatan monitoring pengawas dan video guru yang disimpan lewat jalur cadangan
                     const monFromLog = DB.LogAktivitas.filter(x => x._isMonitoring || String(x.ID || "").startsWith("MON_"));
                     const monFromJurnal = DB.JurnalMengajar.filter(x => x._isMonitoring || String(x.ID || "").startsWith("MON_"));
                     const vidFromJurnal = DB.JurnalMengajar.filter(x => x._isVideoGuru || String(x.ID || "").startsWith("VID_"));
                     const vidFromLog = DB.LogAktivitas.filter(x => x._isVideoGuru || String(x.ID || "").startsWith("VID_"));
+                    const cptpFromJurnal = DB.JurnalMengajar.filter(x => x._isCPTP || String(x.ID || "").startsWith("CPTP_"));
+                    const cptpFromLog = DB.LogAktivitas.filter(x => x._isCPTP || String(x.ID || "").startsWith("CPTP_"));
 
                     DB.JurnalMengajar = DB.JurnalMengajar.filter(x =>
                         !x._isMonitoring && !String(x.ID || "").startsWith("MON_") &&
-                        !x._isVideoGuru && !String(x.ID || "").startsWith("VID_")
+                        !x._isVideoGuru && !String(x.ID || "").startsWith("VID_") &&
+                        !x._isCPTP && !String(x.ID || "").startsWith("CPTP_")
                     );
 
                     const mergedMonMap = new Map();
@@ -1138,6 +1099,13 @@
                     }
                     DB.VideoGuru = [...mergedVidMap.values()];
                     DB.VideoGuru.sort((a, b) => String(b.ID || "").localeCompare(String(a.ID || "")));
+
+                    const mergedCptpMap = new Map();
+                    for (const item of [...DB.BankCPTP, ...cptpFromJurnal, ...cptpFromLog]) {
+                        const key = item.ID || item._docId;
+                        if (key) mergedCptpMap.set(key, item);
+                    }
+                    DB.BankCPTP = [...mergedCptpMap.values()];
 
                     if (permissionBlocked && DB.Guru.length === 0 && DB.Siswa.length === 0 && DB.Kelas.length === 0) {
                         Swal.fire({
@@ -1163,10 +1131,11 @@
         async function saveFirestoreDoc(colName, docId, dataObj) {
             const safeId = sanitizeDocId(docId);
             if (IS_PREVIEW) return safeId;
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
             const cleanObj = { ...dataObj };
             delete cleanObj._docId;
-            await setDoc(doc(fbDb, colName, safeId), cleanObj, { merge: true });
+            await fbMod.setDoc(fbMod.doc(fbDb, colName, safeId), cleanObj, { merge: true });
             return safeId;
         }
 
@@ -1175,17 +1144,18 @@
                 if (onProgress) onProgress(items.length, items.length);
                 return;
             }
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
 
             const CHUNK_SIZE = 400;
             for (let i = 0; i < items.length; i += CHUNK_SIZE) {
                 const chunk = items.slice(i, i + CHUNK_SIZE);
-                const batch = writeBatch(fbDb);
+                const batch = fbMod.writeBatch(fbDb);
                 for (const item of chunk) {
                     const cleanObj = { ...item.data };
                     delete cleanObj._docId;
                     const safeId = sanitizeDocId(item.docId);
-                    batch.set(doc(fbDb, colName, safeId), cleanObj, { merge: true });
+                    batch.set(fbMod.doc(fbDb, colName, safeId), cleanObj, { merge: true });
                 }
                 await batch.commit();
                 if (onProgress) onProgress(Math.min(i + chunk.length, items.length), items.length);
@@ -1194,10 +1164,11 @@
 
         async function deleteFirestoreDoc(colName, docId) {
             if (IS_PREVIEW) return;
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
             const targetId = String(docId ?? "").trim();
             if (!targetId) return;
-            await deleteDoc(doc(fbDb, colName, targetId));
+            await fbMod.deleteDoc(fbMod.doc(fbDb, colName, targetId));
         }
 
         async function deleteFirestoreBatch(colName, docIds, onProgress = null) {
@@ -1205,16 +1176,17 @@
                 if (onProgress) onProgress(docIds.length, docIds.length);
                 return;
             }
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
 
             const CHUNK_SIZE = 400;
             for (let i = 0; i < docIds.length; i += CHUNK_SIZE) {
                 const chunk = docIds.slice(i, i + CHUNK_SIZE);
-                const batch = writeBatch(fbDb);
+                const batch = fbMod.writeBatch(fbDb);
                 for (const rawId of chunk) {
                     const targetId = String(rawId ?? "").trim();
                     if (!targetId) continue;
-                    batch.delete(doc(fbDb, colName, targetId));
+                    batch.delete(fbMod.doc(fbDb, colName, targetId));
                 }
                 await batch.commit();
                 if (onProgress) onProgress(Math.min(i + chunk.length, docIds.length), docIds.length);
@@ -1228,9 +1200,9 @@
                 Aktivitas: aktivitas
             };
             DB.LogAktivitas.unshift(entry);
-            if (!IS_PREVIEW && fbDb) {
+            if (!IS_PREVIEW && fbDb && fbMod) {
                 try {
-                    await addDoc(collection(fbDb, "log_aktivitas"), entry);
+                    await fbMod.addDoc(fbMod.collection(fbDb, "log_aktivitas"), entry);
                 } catch (_) {}
             }
         }
@@ -1322,13 +1294,16 @@
             }
 
             if (State.loginTab === "pengawas") {
-                if (!IS_PREVIEW && fbDb) {
-                    try {
-                        const pengSnap = await getDoc(doc(fbDb, "pengaturan", "sekolah"));
-                        if (pengSnap.exists()) {
-                            DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
-                        }
-                    } catch (_) {}
+                if (!IS_PREVIEW) {
+                    const ready = await initFirebaseModules();
+                    if (ready && fbDb && fbMod) {
+                        try {
+                            const pengSnap = await fbMod.getDoc(fbMod.doc(fbDb, "pengaturan", "sekolah"));
+                            if (pengSnap.exists()) {
+                                DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
+                            }
+                        } catch (_) {}
+                    }
                 }
                 const expectedUser = (DB.Pengaturan.PengawasUser || DEFAULT_PENGATURAN.PengawasUser).trim();
                 const expectedPass = (DB.Pengaturan.PengawasPass || DEFAULT_PENGATURAN.PengawasPass).trim();
@@ -1380,9 +1355,12 @@
             }
 
             try {
+                const sdkReady = await initFirebaseModules();
+                if (!sdkReady || !fbMod) throw new Error("Koneksi ke server Firebase gagal dimuat. Periksa jaringan internet Anda.");
+
                 if (State.loginTab === "admin") {
                     if (!fbAuth) throw new Error("Firebase Auth belum diinisialisasi.");
-                    const cred = await signInWithEmailAndPassword(fbAuth, idVal, passVal);
+                    const cred = await fbMod.signInWithEmailAndPassword(fbAuth, idVal, passVal);
                     State.currentUser = {
                         username: cred.user.email,
                         nama: cred.user.displayName || "Administrator Utama",
@@ -1394,7 +1372,7 @@
                     logActivity("Login Admin: " + State.currentUser.username);
                 } else {
                     if (!fbDb) throw new Error("Firebase Firestore belum diinisialisasi.");
-                    const guruSnap = await getDoc(doc(fbDb, "guru", sanitizeDocId(idVal)));
+                    const guruSnap = await fbMod.getDoc(fbMod.doc(fbDb, "guru", sanitizeDocId(idVal)));
                     if (!guruSnap.exists()) {
                         throw new Error("NIP tidak ditemukan di database sekolah.");
                     }
@@ -1432,8 +1410,8 @@
                 cancelButtonText: "Batal"
             }).then(async (res) => {
                 if (res.isConfirmed) {
-                    if (!IS_PREVIEW && fbAuth && State.currentUser?.role === "Admin") {
-                        try { await signOut(fbAuth); } catch (_) {}
+                    if (!IS_PREVIEW && fbAuth && fbMod && State.currentUser?.role === "Admin") {
+                        try { await fbMod.signOut(fbAuth); } catch (_) {}
                     }
                     State.currentUser = null;
                     State.originalUser = null;
@@ -1612,6 +1590,7 @@
                     { id: "mapel", label: "Mata Pelajaran", icon: "fa-book-open", group: "MENU" },
                     { id: "kelas", label: "Data Kelas", icon: "fa-school", group: "MENU" }
                 ] : []),
+                { id: "cptp", label: "CP & TP", icon: "fa-bullseye", group: "AKADEMIK", badge: DB.BankCPTP.length },
                 { id: "jurnal", label: "Jurnal Mengajar", icon: "fa-pen-nib", group: "AKADEMIK", badge: DB.JurnalMengajar.length },
                 { id: "absensi", label: "Presensi Siswa", icon: "fa-clipboard-user", group: "AKADEMIK" },
                 { id: "nilai", label: isPengawas ? "Data Nilai" : "Input Nilai", icon: "fa-star", group: "AKADEMIK" },
@@ -1963,6 +1942,7 @@
             const aspekOptions = [
                 "Umum / Administrasi Sekolah",
                 "Jurnal Mengajar",
+                "CP & TP Kurikulum Merdeka",
                 "Presensi Siswa",
                 "Penilaian Akademik",
                 "Data Siswa & Rombel",
@@ -2060,20 +2040,21 @@
         async function saveMonitoringItem(item) {
             const safeId = sanitizeDocId(item.ID);
             if (IS_PREVIEW) return safeId;
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
 
             const cleanObj = { ...item, ID: safeId, _isMonitoring: true };
             delete cleanObj._docId;
 
             try {
-                await setDoc(doc(fbDb, "monitoring_pengawas", safeId), cleanObj, { merge: true });
+                await fbMod.setDoc(fbMod.doc(fbDb, "monitoring_pengawas", safeId), cleanObj, { merge: true });
                 return safeId;
             } catch (_) {
                 try {
-                    await setDoc(doc(fbDb, "log_aktivitas", safeId), cleanObj, { merge: true });
+                    await fbMod.setDoc(fbMod.doc(fbDb, "log_aktivitas", safeId), cleanObj, { merge: true });
                     return safeId;
                 } catch (_) {
-                    await setDoc(doc(fbDb, "jurnal_mengajar", safeId), cleanObj, { merge: true });
+                    await fbMod.setDoc(fbMod.doc(fbDb, "jurnal_mengajar", safeId), cleanObj, { merge: true });
                     return safeId;
                 }
             }
@@ -2207,7 +2188,6 @@
             const u = String(url || "").trim();
             if (!u) return null;
 
-            // Dukung seluruh format tautan YouTube (watch?v=, watch?...&v=, youtu.be, shorts, live, embed, nocookie)
             const ytMatch = u.match(/(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#&]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (ytMatch) {
                 const ytId = ytMatch[1];
@@ -2234,7 +2214,6 @@
                 };
             }
 
-            // Dukung tautan Google Drive (file/d/, open?id=, uc?id=)
             const gdMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#&]*&)?id=)([a-zA-Z0-9_-]+)/);
             if (gdMatch) {
                 return {
@@ -2245,7 +2224,6 @@
                 };
             }
 
-            // Dukung tautan Vimeo
             const vimeoMatch = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
             if (vimeoMatch) {
                 return {
@@ -2306,7 +2284,6 @@
 
         function compressVideoToDataUrl(file, onProgress) {
             return new Promise((resolve, reject) => {
-                // Jika ukuran file asli sudah kecil (< 720 KB), langsung baca sebagai Data URL
                 if (file.size <= 720 * 1024) {
                     const reader = new FileReader();
                     reader.onprogress = (ev) => {
@@ -2320,9 +2297,8 @@
                     return;
                 }
 
-                // Untuk file lebih besar saat Firebase Storage tidak aktif, kompres ringan ke WebM/MP4
                 if (typeof MediaRecorder === "undefined") {
-                    reject(new Error("Ukuran file melebihi 700 KB dan Firebase Storage belum aktif. Gunakan tab Tautan Video (YouTube / Google Drive) untuk video berukuran besar."));
+                    reject(new Error("Ukuran file melebihi 700 KB dan Firebase Storage belum aktif. Gunakan tab Tautan Video (YouTube / Google Drive)."));
                     return;
                 }
 
@@ -2333,7 +2309,7 @@
                 video.playsInline = true;
 
                 video.onloadedmetadata = () => {
-                    const maxDuration = 25; // Batasi maksimal 25 detik untuk penyimpanan database langsung
+                    const maxDuration = 25;
                     const duration = Math.min(video.duration || 10, maxDuration);
                     const scale = Math.min(1, 360 / Math.max(video.videoWidth || 360, video.videoHeight || 360));
                     const canvas = document.createElement("canvas");
@@ -2404,20 +2380,21 @@
         async function saveVideoRecord(item) {
             const safeId = sanitizeDocId(item.ID);
             if (IS_PREVIEW) return safeId;
-            if (!fbDb) throw new Error("Firebase belum terkonfigurasi.");
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
 
             const cleanObj = { ...item, ID: safeId, _isVideoGuru: true };
             delete cleanObj._docId;
 
             try {
-                await setDoc(doc(fbDb, "video_guru", safeId), cleanObj, { merge: true });
+                await fbMod.setDoc(fbMod.doc(fbDb, "video_guru", safeId), cleanObj, { merge: true });
                 return safeId;
             } catch (_) {
                 try {
-                    await setDoc(doc(fbDb, "jurnal_mengajar", safeId), cleanObj, { merge: true });
+                    await fbMod.setDoc(fbMod.doc(fbDb, "jurnal_mengajar", safeId), cleanObj, { merge: true });
                     return safeId;
                 } catch (_) {
-                    await setDoc(doc(fbDb, "log_aktivitas", safeId), cleanObj, { merge: true });
+                    await fbMod.setDoc(fbMod.doc(fbDb, "log_aktivitas", safeId), cleanObj, { merge: true });
                     return safeId;
                 }
             }
@@ -2559,8 +2536,9 @@
                     if (progLbl) progLbl.textContent = "Menyiapkan thumbnail ringan...";
 
                     thumbUrl = await captureVideoThumbnail(file);
+                    await initFirebaseModules();
 
-                    if (IS_PREVIEW || !fbStorage) {
+                    if (IS_PREVIEW || !fbStorage || !fbMod) {
                         videoUrl = URL.createObjectURL(file);
                         if (progBar) progBar.style.width = "100%";
                         if (progPct) progPct.textContent = "100%";
@@ -2568,8 +2546,8 @@
                         if (progLbl) progLbl.textContent = "Mengunggah ke cloud...";
                         storagePath = `video_guru/${sanitizeDocId(nip)}/${vidId}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
                         try {
-                            const sRef = storageRef(fbStorage, storagePath);
-                            const uploadTask = uploadBytesResumable(sRef, file);
+                            const sRef = fbMod.ref(fbStorage, storagePath);
+                            const uploadTask = fbMod.uploadBytesResumable(sRef, file);
 
                             videoUrl = await new Promise((resolve, reject) => {
                                 uploadTask.on(
@@ -2581,13 +2559,12 @@
                                     },
                                     (err) => reject(err),
                                     async () => {
-                                        const dlUrl = await getDownloadURL(uploadTask.snapshot.ref);
+                                        const dlUrl = await fbMod.getDownloadURL(uploadTask.snapshot.ref);
                                         resolve(dlUrl);
                                     }
                                 );
                             });
                         } catch (storageErr) {
-                            // Fallback otomatis jika Firebase Storage bucket belum diaktifkan (storage/unknown)
                             storagePath = "";
                             if (progLbl) progLbl.textContent = "Mengoptimalkan video agar ringan...";
                             if (progBar) progBar.style.width = "15%";
@@ -2742,8 +2719,8 @@
                         for (const colName of ["video_guru", "jurnal_mengajar", "log_aktivitas"]) {
                             try { await deleteFirestoreDoc(colName, targetId); } catch (_) {}
                         }
-                        if (!IS_PREVIEW && fbStorage && v.StoragePath) {
-                            try { await deleteObject(storageRef(fbStorage, v.StoragePath)); } catch (_) {}
+                        if (!IS_PREVIEW && fbStorage && fbMod && v.StoragePath) {
+                            try { await fbMod.deleteObject(fbMod.ref(fbStorage, v.StoragePath)); } catch (_) {}
                         }
                         DB.VideoGuru.splice(idx, 1);
                         renderApp();
@@ -2783,16 +2760,10 @@
 
             return `
             <div class="space-y-5">
-                <!-- KARTU BIODATA & FOTO PROFIL GURU (KHUSUS LOGIN GURU) -->
                 ${renderGuruBiodataCardHTML()}
-
-                <!-- PANEL MONITORING PENGAWAS & TANGGAPAN ADMIN (KHUSUS PENGAWAS & ADMIN) -->
                 ${renderMonitoringPanelHTML()}
-
-                <!-- GALERI VIDEO PEMBELAJARAN GURU (KHUSUS ADMIN & PENGAWAS) -->
                 ${renderVideoGalleryPanelHTML()}
 
-                <!-- 4 KPI CARDS (PULSE BENTO + TEKTONIK & ZOOM) -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     ${kpis.map((k, idx) => `
                         <div class="glass-panel tectonic-kpi-card tectonic-up p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-default" style="animation-delay: ${0.08 + idx * 0.06}s;">
@@ -2808,7 +2779,6 @@
                     `).join("")}
                 </div>
 
-                <!-- ASYMMETRIC BENTO ROW: 65% SPLINE CHART + 35% CLASS/ATTENDANCE SUMMARY -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div class="lg:col-span-8 glass-panel tectonic-bento-card tectonic-left p-4 sm:p-5 flex flex-col justify-between min-w-0" style="animation-delay: 0.25s;">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -2861,7 +2831,7 @@
 
         function initDashboardCharts() {
             const canvas = document.getElementById("dashboard-nilai-chart");
-            if (!canvas) return;
+            if (!canvas || typeof Chart === "undefined") return;
             if (State.charts.nilai) {
                 State.charts.nilai.destroy();
             }
@@ -3005,7 +2975,6 @@
                         renderApp();
                         Swal.fire("Terhapus", `${idsToDelete.length} data siswa berhasil dihapus sekaligus.`, "success");
                     } catch (err) {
-                        console.error("Gagal hapus massal siswa:", err);
                         Swal.fire("Gagal Menghapus", err.message || "Terjadi kesalahan saat menghapus data siswa.", "error");
                     } finally {
                         hideLoader();
@@ -3355,7 +3324,6 @@
             const g = idx !== null ? DB.Guru[idx] : { NIP: "", Nama: "", MataPelajaran: "Guru Kelas", NoHP: "", Email: "", Status: "PNS", FotoUrl: "" };
             openModal(idx !== null ? "Edit Data Guru" : "Tambah Guru Baru", `
                 <form onsubmit="window.saveGuruForm(event, ${idx})" class="space-y-3 text-xs">
-                    <!-- Unggah Foto Profil Guru (Hanya Admin) -->
                     <div class="flex flex-wrap items-center gap-4 pb-3 border-b border-slate-300/30">
                         <div id="g-foto-preview">${getUserAvatarHtml(g.Nama || "GR", g.FotoUrl, "w-16 h-16", "text-base")}</div>
                         <div class="flex-1 min-w-[200px] space-y-1.5">
@@ -3781,6 +3749,280 @@
         }
 
         // =========================================================
+        // 5B. BANK CP & TP KURIKULUM MERDEKA (TERINTEGRASI JURNAL & NILAI)
+        // =========================================================
+        function getCPTPHTML() {
+            const isGuru = State.currentUser?.role === "Guru";
+            const isAdmin = State.currentUser?.role === "Admin";
+            const isPengawas = isPengawasRole();
+            const allowedClasses = getAllowedClasses();
+            const allowedMapel = getAllowedMapel();
+            const q = (State.searchTerms.cptp || "").toLowerCase();
+
+            const optKelas = DB.Kelas.filter(k => !isGuru || allowedClasses.includes(k.KodeKelas))
+                .map(k => `<option value="${esc(k.KodeKelas)}" ${State.cptpFilterKelas === k.KodeKelas ? "selected" : ""}>${esc(k.KodeKelas)}</option>`).join("");
+
+            const rows = DB.BankCPTP
+                .map((item, realIdx) => ({ ...item, realIdx }))
+                .filter(item => !isGuru || allowedClasses.includes(item.Kelas) || allowedMapel.includes(item.MataPelajaran))
+                .filter(item => !State.cptpFilterKelas || item.Kelas === State.cptpFilterKelas)
+                .filter(item => !State.cptpFilterSemester || item.Semester === State.cptpFilterSemester)
+                .filter(item => !q || `${item.Fase} ${item.Kelas} ${item.MataPelajaran} ${item.Elemen} ${item.CP} ${item.KodeTP} ${item.DeskripsiTP}`.toLowerCase().includes(q));
+
+            return `
+            <div class="glass-panel p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                        <div class="relative w-full sm:w-60">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 text-xs"></i>
+                            <input id="search-cptp" type="text" value="${esc(State.searchTerms.cptp)}" oninput="window.setSearch('cptp', this.value)"
+                                placeholder="Cari CP, TP, mapel, elemen..." class="glass-input w-full pl-9">
+                        </div>
+                        <select onchange="window.setCPTPFilter('kelas', this.value)" class="glass-input !py-2 !text-xs">
+                            <option value="">Semua Kelas</option>
+                            ${optKelas}
+                        </select>
+                        <select onchange="window.setCPTPFilter('semester', this.value)" class="glass-input !py-2 !text-xs">
+                            <option value="">Semua Semester</option>
+                            <option value="Ganjil" ${State.cptpFilterSemester === "Ganjil" ? "selected" : ""}>Ganjil</option>
+                            <option value="Genap" ${State.cptpFilterSemester === "Genap" ? "selected" : ""}>Genap</option>
+                        </select>
+                    </div>
+
+                    ${!isPengawas ? `
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.downloadTemplateExcel('cptp')" class="btn-glass"><i class="fa-solid fa-file-arrow-down"></i> Template</button>
+                        <button type="button" onclick="window.openImportExcelModal('cptp')" class="btn-glass"><i class="fa-solid fa-file-import"></i> Import Excel</button>
+                        <button type="button" onclick="window.openCPTPModal(null)" class="btn-pulse"><i class="fa-solid fa-plus"></i> Tambah CP & TP</button>
+                    </div>` : ""}
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-300/30">
+                    <table class="w-full text-xs text-left">
+                        <thead style="background: var(--table-head-bg);">
+                            <tr class="uppercase text-[10px] tracking-wider opacity-75">
+                                <th class="px-4 py-3">Fase / Kelas</th>
+                                <th class="px-4 py-3">Mapel & Elemen</th>
+                                <th class="px-4 py-3 min-w-[210px]">Capaian Pembelajaran (CP)</th>
+                                <th class="px-4 py-3 min-w-[230px]">Tujuan Pembelajaran (TP)</th>
+                                <th class="px-4 py-3 text-center">Keterlaksanaan</th>
+                                ${!isPengawas ? `<th class="px-4 py-3 text-center">Aksi</th>` : ""}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-300/25">
+                            ${rows.length ? rows.map(item => {
+                                const taughtCount = DB.JurnalMengajar.filter(j =>
+                                    j.Kelas === item.Kelas &&
+                                    j.MataPelajaran === item.MataPelajaran &&
+                                    (j.KodeTP === item.KodeTP || String(j.TujuanPembelajaran || "").includes(item.DeskripsiTP))
+                                ).length;
+                                const canEdit = isAdmin || (isGuru && (!item.GuruPembuat || item.GuruPembuat === State.currentUser.nama));
+                                return `
+                                <tr class="hover:bg-slate-400/5 transition align-top">
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15" style="color: var(--accent-text);">${esc(item.Fase)}</span>
+                                        <div class="font-bold mt-1">${esc(item.Kelas)} • ${esc(item.Semester)}</div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="font-bold">${esc(item.MataPelajaran)}</div>
+                                        ${item.Elemen ? `<div class="text-[10px] opacity-65 mt-0.5">Elemen: ${esc(item.Elemen)}</div>` : ""}
+                                    </td>
+                                    <td class="px-4 py-3 text-[11px] leading-relaxed opacity-85">${esc(item.CP)}</td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-sky-500/15 text-sky-700 dark:text-sky-300">${esc(item.KodeTP)}</span>
+                                        <p class="text-[11px] font-semibold mt-1 leading-relaxed">${esc(item.DeskripsiTP)}</p>
+                                    </td>
+                                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                                        ${taughtCount > 0
+                                            ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Diajarkan (${taughtCount}x)</span>`
+                                            : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">Belum Diajarkan</span>`}
+                                    </td>
+                                    ${!isPengawas ? `
+                                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                                        ${canEdit ? `
+                                        <div class="inline-flex gap-1.5">
+                                            <button type="button" onclick="window.openCPTPModal(${item.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-indigo-500" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                                            <button type="button" onclick="window.deleteCPTP(${item.realIdx})" class="btn-glass !p-1.5 !rounded-lg text-rose-500" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                        </div>` : `<span class="text-[10px] opacity-50">-</span>`}
+                                    </td>` : ""}
+                                </tr>`;
+                            }).join("") : `<tr><td colspan="${!isPengawas ? 6 : 5}" class="px-4 py-10 text-center opacity-60">Belum ada data CP & TP. Klik <strong>Tambah CP & TP</strong> atau <strong>Import Excel</strong>.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        }
+
+        function setCPTPFilter(type, val) {
+            if (type === "kelas") State.cptpFilterKelas = val;
+            if (type === "semester") State.cptpFilterSemester = val;
+            renderCurrentView();
+        }
+
+        function openCPTPModal(idx) {
+            if (isPengawasRole()) return;
+            const isGuru = State.currentUser.role === "Guru";
+            const allowed = getAllowedClasses();
+            const defaultKelas = DB.Kelas.filter(k => !isGuru || allowed.includes(k.KodeKelas))[0]?.KodeKelas || "I-A";
+            const item = idx !== null ? DB.BankCPTP[idx] : {
+                Fase: inferFaseFromKelas(defaultKelas),
+                Kelas: defaultKelas,
+                Semester: "Ganjil",
+                MataPelajaran: "",
+                Elemen: "",
+                CP: "",
+                KodeTP: "TP 1",
+                DeskripsiTP: ""
+            };
+            const optKelas = DB.Kelas.filter(k => !isGuru || allowed.includes(k.KodeKelas))
+                .map(k => `<option value="${esc(k.KodeKelas)}" ${k.KodeKelas === item.Kelas ? "selected" : ""}>${esc(k.KodeKelas)}</option>`).join("");
+
+            openModal(idx !== null ? "Edit CP & TP" : "Tambah CP & TP Baru", `
+                <form onsubmit="window.saveCPTPForm(event, ${idx})" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="font-bold block mb-1">Kelas</label>
+                        <select id="cp-kelas" required onchange="window.onCPTPKelasChange(this.value)" class="glass-input w-full">
+                            ${optKelas || `<option value="${esc(defaultKelas)}">${esc(defaultKelas)}</option>`}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Fase Kurikulum</label>
+                        <select id="cp-fase" class="glass-input w-full">
+                            ${["Fase A", "Fase B", "Fase C"].map(f => `<option value="${f}" ${item.Fase === f ? "selected" : ""}>${f}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Semester</label>
+                        <select id="cp-semester" class="glass-input w-full">
+                            <option value="Ganjil" ${item.Semester === "Ganjil" ? "selected" : ""}>Ganjil</option>
+                            <option value="Genap" ${item.Semester === "Genap" ? "selected" : ""}>Genap</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Mata Pelajaran</label>
+                        <select id="cp-mapel" required class="glass-input w-full"></select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Kode TP</label>
+                        <select id="cp-kodetp" class="glass-input w-full">
+                            ${["TP 1", "TP 2", "TP 3", "TP 4", "TP 5", "TP 6", "TP 7", "TP 8"].map(t => `<option value="${t}" ${item.KodeTP === t ? "selected" : ""}>${t}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Elemen (Opsional)</label>
+                        <input id="cp-elemen" value="${esc(item.Elemen || "")}" placeholder="Contoh: Bilangan / Membaca" class="glass-input w-full">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="font-bold block mb-1">Capaian Pembelajaran (CP)</label>
+                        <textarea id="cp-teks" rows="3" required placeholder="Tuliskan bunyi Capaian Pembelajaran..." class="glass-input w-full">${esc(item.CP)}</textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="font-bold block mb-1">Deskripsi Tujuan Pembelajaran (TP)</label>
+                        <textarea id="cp-tp-teks" rows="2" required placeholder="Tuliskan rumusan Tujuan Pembelajaran yang akan dipilih saat mengisi Jurnal..." class="glass-input w-full">${esc(item.DeskripsiTP)}</textarea>
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="window.closeModal()" class="btn-glass">Batal</button>
+                        <button type="submit" class="btn-pulse">Simpan CP & TP</button>
+                    </div>
+                </form>
+            `);
+
+            syncMapelOptions("cp-kelas", "cp-mapel", item.MataPelajaran);
+        }
+
+        function onCPTPKelasChange(kelasVal) {
+            const faseSel = document.getElementById("cp-fase");
+            if (faseSel) faseSel.value = inferFaseFromKelas(kelasVal);
+            syncMapelOptions("cp-kelas", "cp-mapel");
+        }
+
+        async function saveCPTPRecord(obj) {
+            const safeId = sanitizeDocId(obj.ID);
+            if (IS_PREVIEW) return safeId;
+            await initFirebaseModules();
+            if (!fbDb || !fbMod) throw new Error("Firebase belum terkonfigurasi.");
+
+            const cleanObj = { ...obj, ID: safeId, _isCPTP: true };
+            delete cleanObj._docId;
+
+            try {
+                await fbMod.setDoc(fbMod.doc(fbDb, "bank_cp_tp", safeId), cleanObj, { merge: true });
+                return safeId;
+            } catch (_) {
+                try {
+                    await fbMod.setDoc(fbMod.doc(fbDb, "jurnal_mengajar", safeId), cleanObj, { merge: true });
+                    return safeId;
+                } catch (_) {
+                    await fbMod.setDoc(fbMod.doc(fbDb, "log_aktivitas", safeId), cleanObj, { merge: true });
+                    return safeId;
+                }
+            }
+        }
+
+        async function saveCPTPForm(e, idx) {
+            e.preventDefault();
+            if (isPengawasRole()) return;
+            const existing = idx !== null ? DB.BankCPTP[idx] : {};
+            const obj = {
+                ...existing,
+                ID: existing.ID || ("CPTP_" + Date.now()),
+                Fase: document.getElementById("cp-fase").value,
+                Kelas: document.getElementById("cp-kelas").value,
+                Semester: document.getElementById("cp-semester").value,
+                MataPelajaran: document.getElementById("cp-mapel").value,
+                Elemen: document.getElementById("cp-elemen").value.trim(),
+                CP: document.getElementById("cp-teks").value.trim(),
+                KodeTP: document.getElementById("cp-kodetp").value,
+                DeskripsiTP: document.getElementById("cp-tp-teks").value.trim(),
+                GuruPembuat: existing.GuruPembuat || State.currentUser.nama
+            };
+
+            showLoader("Menyimpan data CP & TP...");
+            try {
+                const savedId = await saveCPTPRecord(obj);
+                obj._docId = savedId;
+                if (idx === null) DB.BankCPTP.unshift(obj); else DB.BankCPTP[idx] = obj;
+                closeModal();
+                renderApp();
+            } catch (err) {
+                Swal.fire("Gagal Menyimpan", err.message || "Gagal menyimpan CP & TP.", "error");
+            } finally {
+                hideLoader();
+            }
+        }
+
+        function deleteCPTP(idx) {
+            if (isPengawasRole()) return;
+            const item = DB.BankCPTP[idx];
+            if (!item) return;
+            Swal.fire({
+                title: "Hapus CP & TP?",
+                text: `${item.KodeTP} — ${item.MataPelajaran} (${item.Kelas})`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#EF4444",
+                confirmButtonText: "Hapus",
+                cancelButtonText: "Batal"
+            }).then(async (r) => {
+                if (r.isConfirmed) {
+                    showLoader("Menghapus CP & TP...");
+                    try {
+                        const targetId = item._docId || item.ID;
+                        for (const colName of ["bank_cp_tp", "jurnal_mengajar", "log_aktivitas"]) {
+                            try { await deleteFirestoreDoc(colName, targetId); } catch (_) {}
+                        }
+                        DB.BankCPTP.splice(idx, 1);
+                        renderApp();
+                    } catch (err) {
+                        Swal.fire("Gagal Menghapus", err.message || "Gagal menghapus CP & TP.", "error");
+                    } finally {
+                        hideLoader();
+                    }
+                }
+            });
+        }
+
+        // =========================================================
         // TEMPLATE & IMPORT EXCEL UNIFIED (BATCH WRITE UNTUK 400+ DATA)
         // =========================================================
         function downloadTemplateExcel(type) {
@@ -3800,6 +4042,10 @@
                 kelas: {
                     file: "Template_Import_Kelas.xlsx",
                     rows: [{ KodeKelas: "II-A", NamaRombel: "Kelas 2A", WaliKelas: "Budi Santoso, S.Pd" }]
+                },
+                cptp: {
+                    file: "Template_Import_CP_TP.xlsx",
+                    rows: [{ Fase: "Fase A", Kelas: "I-A", Semester: "Ganjil", MataPelajaran: "Matematika", Elemen: "Bilangan", CP: "Peserta didik menunjukkan pemahaman bilangan cacah sampai 100.", KodeTP: "TP 1", DeskripsiTP: "Siswa mampu menjumlahkan bilangan cacah 1-20 dengan tepat." }]
                 }
             };
             const cfg = templates[type];
@@ -3810,8 +4056,9 @@
         }
 
         function openImportExcelModal(type) {
-            if (State.currentUser?.role !== "Admin") return;
-            const labels = { siswa: "Data Siswa", guru: "Data Guru", mapel: "Mata Pelajaran", kelas: "Data Kelas" };
+            if (isPengawasRole()) return;
+            if (type !== "cptp" && State.currentUser?.role !== "Admin") return;
+            const labels = { siswa: "Data Siswa", guru: "Data Guru", mapel: "Mata Pelajaran", kelas: "Data Kelas", cptp: "Bank CP & TP" };
             openModal(`Import Excel — ${labels[type]}`, `
                 <div class="space-y-4 text-xs">
                     <p class="opacity-75">Unggah berkas <strong>.xlsx, .xls, atau .csv</strong> sesuai format template resmi. Mendukung impor massal ratusan hingga ribuan baris sekaligus.</p>
@@ -3827,7 +4074,8 @@
         }
 
         async function processImportExcel(type) {
-            if (State.currentUser?.role !== "Admin") return;
+            if (isPengawasRole()) return;
+            if (type !== "cptp" && State.currentUser?.role !== "Admin") return;
             const input = document.getElementById("excel-upload-input");
             if (!input || !input.files.length) {
                 Swal.fire("Pilih Berkas", "Silakan pilih file Excel terlebih dahulu.", "warning");
@@ -3842,7 +4090,7 @@
                 if (!rows.length) throw new Error("Berkas Excel kosong.");
 
                 const batchItems = [];
-                const colMap = { siswa: "siswa", guru: "guru", mapel: "mata_pelajaran", kelas: "kelas" };
+                const colMap = { siswa: "siswa", guru: "guru", mapel: "mata_pelajaran", kelas: "kelas", cptp: "bank_cp_tp" };
                 let skipped = 0;
 
                 if (type === "siswa") {
@@ -3952,6 +4200,33 @@
                         };
                         batchItems.push({ docId, data: obj });
                     }
+                } else if (type === "cptp") {
+                    let seq = 0;
+                    for (const rawRow of rows) {
+                        const nr = normalizeExcelRow(rawRow);
+                        const descTP = pickExcelVal(nr, ["DeskripsiTP", "Deskripsi TP", "TujuanPembelajaran", "Tujuan Pembelajaran", "TP"]);
+                        const cpText = pickExcelVal(nr, ["CP", "CapaianPembelajaran", "Capaian Pembelajaran"]);
+                        if (!descTP && !cpText) { skipped++; continue; }
+
+                        seq++;
+                        const kelas = pickExcelVal(nr, ["Kelas", "Rombel"]) || (DB.Kelas[0]?.KodeKelas || "I-A");
+                        const docId = sanitizeDocId("CPTP_" + Date.now() + "_" + seq);
+                        const obj = {
+                            ID: docId,
+                            Fase: pickExcelVal(nr, ["Fase"]) || inferFaseFromKelas(kelas),
+                            Kelas: kelas,
+                            Semester: pickExcelVal(nr, ["Semester"]) || "Ganjil",
+                            MataPelajaran: pickExcelVal(nr, ["MataPelajaran", "Mata Pelajaran", "Mapel"]) || "Matematika",
+                            Elemen: pickExcelVal(nr, ["Elemen"]),
+                            CP: cpText || descTP,
+                            KodeTP: pickExcelVal(nr, ["KodeTP", "Kode TP"]) || `TP ${seq}`,
+                            DeskripsiTP: descTP || cpText,
+                            GuruPembuat: State.currentUser.nama,
+                            _isCPTP: true,
+                            _docId: docId
+                        };
+                        batchItems.push({ docId, data: obj });
+                    }
                 }
 
                 if (!batchItems.length) {
@@ -3959,9 +4234,19 @@
                 }
 
                 showLoader(`Menyimpan 0 / ${batchItems.length} data ke Firestore...`);
-                await saveFirestoreBatch(colMap[type], batchItems, (done, total) => {
-                    showLoader(`Menyimpan ${done} / ${total} data ke Firestore...`);
-                });
+                try {
+                    await saveFirestoreBatch(colMap[type], batchItems, (done, total) => {
+                        showLoader(`Menyimpan ${done} / ${total} data ke Firestore...`);
+                    });
+                } catch (batchErr) {
+                    if (type === "cptp") {
+                        await saveFirestoreBatch("jurnal_mengajar", batchItems, (done, total) => {
+                            showLoader(`Menyimpan ${done} / ${total} data CP & TP...`);
+                        });
+                    } else {
+                        throw batchErr;
+                    }
+                }
 
                 for (const { data: obj } of batchItems) {
                     if (type === "siswa") {
@@ -3976,6 +4261,8 @@
                     } else if (type === "kelas") {
                         const i = DB.Kelas.findIndex(x => (x._docId || sanitizeDocId(x.KodeKelas)) === obj._docId);
                         if (i >= 0) DB.Kelas[i] = obj; else DB.Kelas.push(obj);
+                    } else if (type === "cptp") {
+                        DB.BankCPTP.unshift(obj);
                     }
                 }
 
@@ -3992,7 +4279,7 @@
         }
 
         // =========================================================
-        // 6. JURNAL MENGAJAR
+        // 6. JURNAL MENGAJAR (TERHUBUNG KE BANK CP & TP)
         // =========================================================
         function getJurnalHTML() {
             const isGuru = State.currentUser.role === "Guru";
@@ -4001,7 +4288,7 @@
             const rows = DB.JurnalMengajar
                 .map((j, realIdx) => ({ ...j, realIdx }))
                 .filter(j => !isGuru || j.Guru === State.currentUser.nama)
-                .filter(j => !q || `${j.Tanggal} ${j.Guru} ${j.Kelas} ${j.MataPelajaran} ${j.Materi}`.toLowerCase().includes(q));
+                .filter(j => !q || `${j.Tanggal} ${j.Guru} ${j.Kelas} ${j.MataPelajaran} ${j.Materi} ${j.KodeTP || ""}`.toLowerCase().includes(q));
 
             return `
             <div class="glass-panel p-5 space-y-4">
@@ -4009,7 +4296,7 @@
                     <div class="relative w-full sm:w-64">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 text-xs"></i>
                         <input id="search-jurnal" type="text" value="${esc(State.searchTerms.jurnal)}" oninput="window.setSearch('jurnal', this.value)"
-                            placeholder="Cari materi atau mapel..." class="glass-input w-full pl-9">
+                            placeholder="Cari materi, TP, mapel..." class="glass-input w-full pl-9">
                     </div>
                     ${!isPengawas ? `<button type="button" onclick="window.openJurnalModal(null)" class="btn-pulse"><i class="fa-solid fa-plus"></i> Tambah Jurnal</button>` : ""}
                 </div>
@@ -4022,7 +4309,7 @@
                                 <th class="px-4 py-3">Guru</th>
                                 <th class="px-4 py-3">Kelas</th>
                                 <th class="px-4 py-3">Mapel</th>
-                                <th class="px-4 py-3">Materi</th>
+                                <th class="px-4 py-3">Materi & TP</th>
                                 ${!isPengawas ? `<th class="px-4 py-3 text-center">Aksi</th>` : ""}
                             </tr>
                         </thead>
@@ -4033,7 +4320,11 @@
                                     <td class="px-4 py-3">${esc(j.Guru)}</td>
                                     <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${esc(j.Kelas)}</span></td>
                                     <td class="px-4 py-3 font-semibold">${esc(j.MataPelajaran)}</td>
-                                    <td class="px-4 py-3">${esc(j.Materi)}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="font-bold">${esc(j.Materi)}</div>
+                                        ${j.KodeTP ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${esc(j.KodeTP)}</span>` : ""}
+                                        ${j.TujuanPembelajaran ? `<div class="text-[11px] opacity-75 mt-0.5 line-clamp-1">${esc(j.TujuanPembelajaran)}</div>` : ""}
+                                    </td>
                                     ${!isPengawas ? `
                                     <td class="px-4 py-3 text-center">
                                         <div class="inline-flex gap-1.5">
@@ -4056,7 +4347,7 @@
             const j = idx !== null ? DB.JurnalMengajar[idx] : {
                 Tanggal: new Date().toISOString().split("T")[0],
                 Guru: isGuru ? State.currentUser.nama : (DB.Guru[0]?.Nama || ""),
-                Kelas: "", MataPelajaran: "", Jam: "1-2", Materi: "", TujuanPembelajaran: "", Kegiatan: "", Refleksi: "", Catatan: ""
+                Kelas: "", MataPelajaran: "", Jam: "1-2", KodeTP: "", CPTerkait: "", Materi: "", TujuanPembelajaran: "", Kegiatan: "", Refleksi: "", Catatan: ""
             };
             const optGuru = isGuru
                 ? `<option value="${esc(State.currentUser.nama)}">${esc(State.currentUser.nama)}</option>`
@@ -4069,15 +4360,33 @@
                     <div><label class="font-bold block mb-1">Tanggal</label><input id="j-tgl" type="date" required value="${esc(j.Tanggal)}" class="glass-input w-full"></div>
                     <div><label class="font-bold block mb-1">Guru</label><select id="j-guru" required class="glass-input w-full">${optGuru}</select></div>
                     <div><label class="font-bold block mb-1">Kelas</label>
-                        <select id="j-kelas" required onchange="window.syncMapelOptions('j-kelas','j-mapel')" class="glass-input w-full">
+                        <select id="j-kelas" required onchange="window.onJurnalKelasOrMapelChange()" class="glass-input w-full">
                             <option value="">-- Pilih Kelas --</option>${optKelas}
                         </select>
                     </div>
                     <div><label class="font-bold block mb-1">Mata Pelajaran</label>
-                        <select id="j-mapel" required class="glass-input w-full">
+                        <select id="j-mapel" required onchange="window.syncJurnalTPOptions()" class="glass-input w-full">
                             <option value="">-- Pilih Kelas Dahulu --</option>
                         </select>
                     </div>
+
+                    <div class="sm:col-span-2 p-3 rounded-2xl space-y-2" style="background: var(--accent-soft);">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="font-extrabold flex items-center gap-1.5" style="color: var(--accent-text);">
+                                <i class="fa-solid fa-bullseye"></i> Pilih TP dari Bank CP & TP
+                            </label>
+                            <span id="j-tp-count" class="text-[10px] font-bold opacity-75">Pilih kelas & mapel</span>
+                        </div>
+                        <select id="j-tp-select" onchange="window.onJurnalTPSelect(this.value)" class="glass-input w-full">
+                            <option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>
+                        </select>
+                        <input type="hidden" id="j-kodetp" value="${esc(j.KodeTP || "")}">
+                        <input type="hidden" id="j-cp-terkait" value="${esc(j.CPTerkait || "")}">
+                        <div id="j-cp-ref-box" class="${j.CPTerkait ? "" : "hidden"} text-[11px] leading-relaxed p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/50 border border-indigo-300/40">
+                            <strong style="color: var(--accent-text);">Capaian Pembelajaran (CP):</strong> <span id="j-cp-ref-text">${esc(j.CPTerkait || "")}</span>
+                        </div>
+                    </div>
+
                     <div><label class="font-bold block mb-1">Jam Ke</label><input id="j-jam" required value="${esc(j.Jam)}" placeholder="1-2" class="glass-input w-full"></div>
                     <div><label class="font-bold block mb-1">Materi Pokok</label><input id="j-materi" required value="${esc(j.Materi)}" class="glass-input w-full"></div>
                     <div class="sm:col-span-2"><label class="font-bold block mb-1">Tujuan Pembelajaran</label><textarea id="j-tujuan" rows="2" required class="glass-input w-full">${esc(j.TujuanPembelajaran)}</textarea></div>
@@ -4092,6 +4401,61 @@
             `);
             if (j.Kelas) {
                 syncMapelOptions("j-kelas", "j-mapel", j.MataPelajaran);
+                syncJurnalTPOptions(j.KodeTP);
+            }
+        }
+
+        function onJurnalKelasOrMapelChange() {
+            syncMapelOptions("j-kelas", "j-mapel");
+            syncJurnalTPOptions();
+        }
+
+        function syncJurnalTPOptions(preselectKode = "") {
+            const kelas = document.getElementById("j-kelas")?.value || "";
+            const mapel = document.getElementById("j-mapel")?.value || "";
+            const sel = document.getElementById("j-tp-select");
+            const countEl = document.getElementById("j-tp-count");
+            if (!sel) return;
+
+            const matches = DB.BankCPTP.filter(item =>
+                (!kelas || item.Kelas === kelas) &&
+                (!mapel || item.MataPelajaran === mapel)
+            );
+
+            if (countEl) {
+                countEl.textContent = matches.length ? `${matches.length} TP tersedia` : "Belum ada TP di Bank CP & TP";
+            }
+
+            sel.innerHTML = `<option value="">-- Pilih Tujuan Pembelajaran (TP) atau isi manual di bawah --</option>` +
+                matches.map(item => {
+                    const selected = preselectKode && item.KodeTP === preselectKode ? "selected" : "";
+                    return `<option value="${esc(item.ID)}" ${selected}>${esc(item.KodeTP)} (${esc(item.Semester)}) — ${esc(item.DeskripsiTP)}</option>`;
+                }).join("");
+        }
+
+        function onJurnalTPSelect(cptpId) {
+            const kodeInput = document.getElementById("j-kodetp");
+            const cpInput = document.getElementById("j-cp-terkait");
+            const cpBox = document.getElementById("j-cp-ref-box");
+            const cpText = document.getElementById("j-cp-ref-text");
+            const tujuanArea = document.getElementById("j-tujuan");
+
+            if (!cptpId) {
+                if (kodeInput) kodeInput.value = "";
+                if (cpInput) cpInput.value = "";
+                if (cpBox) cpBox.classList.add("hidden");
+                return;
+            }
+
+            const item = DB.BankCPTP.find(x => x.ID === cptpId);
+            if (!item) return;
+
+            if (kodeInput) kodeInput.value = item.KodeTP || "";
+            if (cpInput) cpInput.value = item.CP || "";
+            if (cpText) cpText.textContent = item.CP || "-";
+            if (cpBox) cpBox.classList.remove("hidden");
+            if (tujuanArea) {
+                tujuanArea.value = `${item.KodeTP}: ${item.DeskripsiTP}`;
             }
         }
 
@@ -4124,6 +4488,8 @@
                 Guru: document.getElementById("j-guru").value,
                 Kelas: document.getElementById("j-kelas").value,
                 MataPelajaran: document.getElementById("j-mapel").value,
+                KodeTP: document.getElementById("j-kodetp")?.value.trim() || "",
+                CPTerkait: document.getElementById("j-cp-terkait")?.value.trim() || "",
                 Jam: document.getElementById("j-jam").value.trim(),
                 Materi: document.getElementById("j-materi").value.trim(),
                 TujuanPembelajaran: document.getElementById("j-tujuan").value.trim(),
@@ -4194,7 +4560,6 @@
                     </form>
                 </div>
 
-                <!-- Rekapitulasi Bulanan -->
                 <div class="glass-panel p-5 border-l-4" style="border-left-color: var(--accent-start);">
                     <h3 class="text-xs font-extrabold mb-1"><i class="fa-solid fa-file-invoice mr-1.5" style="color:var(--accent-text);"></i>Rekapitulasi Presensi Bulanan (Guru Kelas & Guru Mapel)</h3>
                     <p class="text-[11px] opacity-65 mb-3">Pilih kelas & mapel di atas, lalu tentukan bulan untuk mencetak laporan bulanan.</p>
@@ -4205,7 +4570,6 @@
                     </div>
                 </div>
 
-                <!-- Tabel Input Kehadiran -->
                 <div id="absen-list-card" class="hidden glass-panel p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-extrabold">Daftar Kehadiran Siswa</h3>
@@ -4436,7 +4800,7 @@
         }
 
         // =========================================================
-        // 8. INPUT NILAI AKADEMIK (TP1-TP6, SUMATIF, PROJEK + EXCEL)
+        // 8. INPUT NILAI AKADEMIK (TP1-TP6 + PANDUAN BANK TP + EXCEL)
         // =========================================================
         function getNilaiHTML() {
             const isGuru = State.currentUser.role === "Guru";
@@ -4465,6 +4829,7 @@
                 </div>
 
                 <div id="nilai-card" class="hidden glass-panel p-5 space-y-4">
+                    <div id="nilai-tp-ref"></div>
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-sm font-extrabold">Tabel Penilaian Capaian</h3>
                         <div class="flex gap-2">
@@ -4502,6 +4867,25 @@
                 Swal.fire("Kosong", "Tidak ada siswa aktif di kelas ini.", "info");
                 return;
             }
+
+            const tpRefList = DB.BankCPTP.filter(x => x.Kelas === kelas && x.MataPelajaran === mapel && (!x.Semester || x.Semester === sem));
+            const tpRefContainer = document.getElementById("nilai-tp-ref");
+            if (tpRefContainer) {
+                tpRefContainer.innerHTML = tpRefList.length ? `
+                <div class="p-3 rounded-2xl text-xs space-y-1.5" style="background: var(--accent-soft);">
+                    <div class="font-extrabold flex items-center gap-1.5" style="color: var(--accent-text);">
+                        <i class="fa-solid fa-bullseye"></i> Panduan Tujuan Pembelajaran (${esc(mapel)} — ${esc(kelas)} • ${esc(sem)})
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                        ${tpRefList.map(t => `
+                            <div class="px-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-slate-900/50">
+                                <strong>${esc(t.KodeTP)}:</strong> ${esc(t.DeskripsiTP)}
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>` : "";
+            }
+
             const existing = DB.Nilai.filter(n => n.Semester === sem && n.Kelas === kelas && n.MataPelajaran === mapel);
             State.activeNilaiSiswa = list.map(s => {
                 const f = existing.find(x => x.NIS === s.NIS);
@@ -4557,6 +4941,38 @@
                 else if (na >= 65) { pred = "C"; cap = "Menunjukkan penguasaan yang cukup dan perlu bimbingan pada beberapa tujuan pembelajaran."; }
                 else { pred = "D"; cap = "Perlu bimbingan intensif dalam memahami materi dan tujuan pembelajaran."; }
             }
+
+            // Integrasi otomatis bunyi TP tertinggi & terendah dari Bank CP & TP jika tersedia
+            const kelas = document.getElementById("nilai-kelas")?.value || "";
+            const mapel = document.getElementById("nilai-mapel")?.value || "";
+            const sem = document.getElementById("nilai-sem")?.value || "";
+            const tpBank = DB.BankCPTP.filter(x => x.Kelas === kelas && x.MataPelajaran === mapel && (!x.Semester || x.Semester === sem));
+            if (nums.length && tpBank.length) {
+                const tpFields = ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6"];
+                const scoredTPs = tpFields
+                    .map((tf, i) => {
+                        const scoreVal = row[tf] !== "" && !isNaN(row[tf]) ? Number(row[tf]) : null;
+                        if (scoreVal === null) return null;
+                        const kodeCari = `TP ${i + 1}`;
+                        const found = tpBank.find(t => String(t.KodeTP || "").replace(/\s+/g, " ").trim().toUpperCase() === kodeCari);
+                        return found ? { kode: kodeCari, desc: found.DeskripsiTP, score: scoreVal } : null;
+                    })
+                    .filter(Boolean);
+
+                if (scoredTPs.length) {
+                    scoredTPs.sort((a, b) => b.score - a.score);
+                    const best = scoredTPs[0];
+                    const lowest = scoredTPs[scoredTPs.length - 1];
+                    if (scoredTPs.length > 1 && best.kode !== lowest.kode && lowest.score < 75) {
+                        cap = `Sangat baik dalam ${best.desc} (${best.kode}), serta perlu bimbingan dalam ${lowest.desc} (${lowest.kode}).`;
+                    } else if (best.score >= 75) {
+                        cap = `Menunjukkan penguasaan yang baik dalam ${best.desc} (${best.kode}).`;
+                    } else {
+                        cap = `Perlu bimbingan intensif dalam ${lowest.desc} (${lowest.kode}).`;
+                    }
+                }
+            }
+
             row.NilaiAkhir = Number(na.toFixed(2));
             row.Predikat = pred;
             row.Capaian = cap;
@@ -4663,6 +5079,17 @@
                 ? `<img src="${esc(logoUrl)}" style="width:68px;height:68px;object-fit:contain;">`
                 : `<div style="width:60px;height:60px;border-radius:12px;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;">011</div>`;
 
+            // Tentukan nama & NIP guru penandatangan (sesuai guru login atau guru yang dipilih)
+            const activeGuruRec = getCurrentGuruRecord();
+            const selectedGuruRec = guru ? DB.Guru.find(g => g.Nama === guru) : null;
+            const signerGuruNama = State.currentUser?.role === "Guru"
+                ? (activeGuruRec?.Nama || State.currentUser.nama)
+                : (selectedGuruRec?.Nama || guru || State.currentUser?.nama || "Guru Kelas / Mapel");
+            const signerGuruNip = State.currentUser?.role === "Guru"
+                ? (activeGuruRec?.NIP || State.currentUser.username || "")
+                : (selectedGuruRec?.NIP || "");
+            const signerGuruNipText = signerGuruNip ? `NIP. ${esc(signerGuruNip)}` : "NIP. .............................";
+
             const docEl = document.getElementById("jurnal-print-doc");
             docEl.style.zoom = "1";
             docEl.innerHTML = `
@@ -4683,7 +5110,7 @@
 
                 <table style="width:100%;border-collapse:collapse;font-size:11px;" border="1" cellpadding="6">
                     <thead style="background:#1e293b;color:#fff;">
-                        <tr><th>Tanggal</th><th>Guru</th><th>Kelas</th><th>Mapel</th><th>Materi & Tujuan Pembelajaran</th></tr>
+                        <tr><th>Tanggal</th><th>Guru</th><th>Kelas</th><th>Mapel</th><th>Materi, CP & Tujuan Pembelajaran</th></tr>
                     </thead>
                     <tbody>
                         ${list.length ? list.map(j => `
@@ -4692,7 +5119,11 @@
                                 <td>${esc(j.Guru)}</td>
                                 <td style="text-align:center;">${esc(j.Kelas)}</td>
                                 <td>${esc(j.MataPelajaran)}</td>
-                                <td><strong>${esc(j.Materi)}</strong><br><small>Tujuan: ${esc(j.TujuanPembelajaran || "-")}</small></td>
+                                <td>
+                                    <strong>${esc(j.Materi)}</strong>
+                                    ${j.CPTerkait ? `<br><small>CP: ${esc(j.CPTerkait)}</small>` : ""}
+                                    <br><small>Tujuan: ${esc(j.TujuanPembelajaran || "-")}</small>
+                                </td>
                             </tr>
                         `).join("") : `<tr><td colspan="5" style="text-align:center;padding:18px;">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`}
                     </tbody>
@@ -4700,10 +5131,13 @@
 
                 <table class="no-border-table" style="width:100%;margin-top:32px;border:none;font-size:12px;">
                     <tr>
-                        <td style="width:60%;border:none;"></td>
-                        <td style="width:40%;text-align:center;border:none;">
-                            Sangatta Selatan, ${tglStr}<br>Kepala Sekolah,<br><br><br><br>
+                        <td style="width:50%;text-align:center;border:none;">
+                            Mengetahui,<br><strong>Kepala Sekolah</strong><br><br><br><br>
                             <u><strong>${esc(DB.Pengaturan.Kepsek)}</strong></u><br>NIP. ${esc(DB.Pengaturan.NIPKepsek)}
+                        </td>
+                        <td style="width:50%;text-align:center;border:none;">
+                            Sangatta Selatan, ${tglStr}<br><strong>Guru Mata Pelajaran / Kelas</strong><br><br><br><br>
+                            <u><strong>${esc(signerGuruNama)}</strong></u><br>${signerGuruNipText}
                         </td>
                     </tr>
                 </table>`;
@@ -4749,7 +5183,6 @@
                         <div><label class="font-bold block mb-1">NIP Kepala Sekolah</label><input id="cfg-nip" value="${esc(p.NIPKepsek)}" class="glass-input w-full"></div>
                     </div>
 
-                    <!-- Pengaturan Akun Login Pengawas Sekolah -->
                     <div class="pt-4 border-t border-slate-300/30 space-y-3">
                         <div class="font-extrabold text-xs flex items-center gap-1.5" style="color: var(--accent-text);">
                             <i class="fa-solid fa-eye"></i> Akun Login Pengawas Sekolah (Mode Pantau Read-Only)
@@ -4900,7 +5333,7 @@
             const q = String(keyword || "").trim();
             if (!q) return;
             const isGuru = State.currentUser?.role === "Guru";
-            const searchableViews = isGuru ? ["siswa", "jurnal"] : ["siswa", "guru", "mapel", "kelas", "jurnal"];
+            const searchableViews = isGuru ? ["siswa", "cptp", "jurnal"] : ["siswa", "guru", "mapel", "kelas", "cptp", "jurnal"];
             const target = searchableViews.includes(State.currentView)
                 ? State.currentView
                 : "siswa";
@@ -4920,6 +5353,7 @@
                 guru: getGuruHTML,
                 mapel: getMapelHTML,
                 kelas: getKelasHTML,
+                cptp: getCPTPHTML,
                 jurnal: getJurnalHTML,
                 absensi: getAbsensiHTML,
                 nilai: getNilaiHTML,
@@ -4947,7 +5381,6 @@
             applyZoom();
         }
 
-        // Tutup dropdown tema saat klik di luar
         document.addEventListener("click", () => {
             if (State.themeMenuOpen) {
                 State.themeMenuOpen = false;
@@ -4955,7 +5388,11 @@
             }
         });
 
-        // Ekspos seluruh handler ke window agar atribut onclick/onsubmit bekerja di <script type="module">
+        window.addEventListener("resize", () => {
+            applyZoom();
+        });
+
+        // Ekspos seluruh handler ke window
         Object.assign(window, {
             setLoginTab, handleLoginSubmit, handleLogout, triggerInstallApp,
             impersonateGuru, stopImpersonating,
@@ -4967,8 +5404,10 @@
             openGuruModal, saveGuruForm, manageGuruAccount, deleteGuru, previewGuruFoto, clearGuruFoto, handleGuruFotoUpload,
             openMapelModal, saveMapelForm, deleteMapel,
             openKelasModal, saveKelasForm, deleteKelas,
+            setCPTPFilter, openCPTPModal, onCPTPKelasChange, saveCPTPForm, deleteCPTP,
             downloadTemplateExcel, openImportExcelModal, processImportExcel,
             openJurnalModal, saveJurnalForm, deleteJurnal, syncMapelOptions,
+            onJurnalKelasOrMapelChange, syncJurnalTPOptions, onJurnalTPSelect,
             loadSiswaAbsen, updateAbsenRow, saveBatchAbsensi, showRekapBulananModal,
             loadSiswaNilai, calcNilaiRow, saveBatchNilai, exportNilaiExcel,
             previewCetakJurnal, previewLogoUrl, handleLogoFileUpload, savePengaturanForm,
@@ -4978,32 +5417,32 @@
             zoomSubArea, printArea, exportWordArea
         });
 
-        // Boot Aplikasi
-        window.addEventListener("DOMContentLoaded", async () => {
-            applyTheme(State.theme);
-            if (!IS_PREVIEW && fbDb) {
-                try {
-                    const pengSnap = await getDoc(doc(fbDb, "pengaturan", "sekolah"));
-                    if (pengSnap.exists()) {
-                        DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
-                    }
-                } catch (_) {}
-            }
-            if (!IS_PREVIEW && fbAuth) {
-                onAuthStateChanged(fbAuth, async (user) => {
+        // Boot Aplikasi Langsung
+        applyTheme(State.theme);
+        renderApp();
+
+        (async function connectCloudBackground() {
+            const ready = await initFirebaseModules();
+            if (!ready || !fbDb || !fbMod) return;
+            try {
+                const pengSnap = await fbMod.getDoc(fbMod.doc(fbDb, "pengaturan", "sekolah"));
+                if (pengSnap.exists()) {
+                    DB.Pengaturan = { ...DEFAULT_PENGATURAN, ...pengSnap.data() };
+                    if (!State.currentUser) renderApp();
+                }
+            } catch (_) {}
+
+            if (fbAuth) {
+                fbMod.onAuthStateChanged(fbAuth, async (user) => {
                     if (isManualLogin) return;
                     if (user && !State.currentUser) {
                         State.currentUser = { username: user.email, nama: user.displayName || "Administrator Utama", role: "Admin" };
                         renderApp();
                         loadAllFirestoreData(true);
-                        return;
                     }
-                    renderApp();
                 });
-            } else {
-                renderApp();
             }
-        });
+        })();
     </script>
 </body>
 </html>
